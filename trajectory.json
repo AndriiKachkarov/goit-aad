@@ -1,0 +1,827 @@
+{
+  "generated_at": "2026-11-28T18:40:28.173182+00:00",
+  "runs": [
+    {
+      "test_id": "LIVE-SIMPLE",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 2,
+      "tools_used": [
+        "query_transactions"
+      ],
+      "elapsed_ms": 2256.104,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки я витратив на Продукти у жовтні 2026?"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "category": "Продукти",
+                  "end_date": "2026-10-31"
+                },
+                "id": "call_8732422401030017405"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "category": "Продукти",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_8732422401030017405"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:22.038670+00:00",
+          "duration_ms": 742.497,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "category": "Продукти",
+                  "end_date": "2026-10-31"
+                },
+                "id": "call_8732422401030017405"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"transactions\": [\n    {\n      \"id\": \"tx-001\",\n      \"date\": \"2026-10-01\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1200.0\n    },\n    {\n      \"id\": \"tx-004\",\n      \"date\": \"2026-10-12\",\n      \"category\": \"Продукти\",\n      \"description\": \"Ринок\",\n      \"amount\": 1500.0\n    },\n    {\n      \"id\": \"tx-008\",\n      \"date\": \"2026-10-28\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1100.0\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_8732422401030017405"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "category": "Продукти",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_8732422401030017405"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:22.041122+00:00",
+          "duration_ms": 1.618,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки я витратив на Продукти у жовтні 2026?"
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "category": "Продукти",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "call_8732422401030017405"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"transactions\": [\n    {\n      \"id\": \"tx-001\",\n      \"date\": \"2026-10-01\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1200.0\n    },\n    {\n      \"id\": \"tx-004\",\n      \"date\": \"2026-10-12\",\n      \"category\": \"Продукти\",\n      \"description\": \"Ринок\",\n      \"amount\": 1500.0\n    },\n    {\n      \"id\": \"tx-008\",\n      \"date\": \"2026-10-28\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1100.0\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_8732422401030017405"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [
+              {
+                "type": "text",
+                "text": "У жовтні 2026 року ви витратили на «Продукти» **3800** (загалом було 3 транзакції).\n\nОсь деталі цих витрат:\n1. **01.10.2026** — 1200 (Супермаркет)\n2. **12.10.2026** — 1500 (Ринок)\n3. **28.10.2026** — 1100 (Супермаркет)",
+                "extras": {
+                  "signature": "EpYBCpMBAVjVB3vGQLP5MFJexcIiDTNNMazdB/6Ksmnk5FC3qlIUyqAHmbPhv+8ddjc0d2VEoOs9sL+V/KmVnifWz/qDiAdDqzF/PYtkQocIAcLJ0YLJM+Ak2od0W+lmElN5VuJcCUE/DmeTkTDtRLI9ld4mzPVp8j2rylFQMpgCs6bH2UpmRNXOhBfFKMWfwIposop1xl/F"
+                }
+              }
+            ]
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:22.730505+00:00",
+          "duration_ms": 688.815,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки я витратив на Продукти у жовтні 2026?"
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "category": "Продукти",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "call_8732422401030017405"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"transactions\": [\n    {\n      \"id\": \"tx-001\",\n      \"date\": \"2026-10-01\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1200.0\n    },\n    {\n      \"id\": \"tx-004\",\n      \"date\": \"2026-10-12\",\n      \"category\": \"Продукти\",\n      \"description\": \"Ринок\",\n      \"amount\": 1500.0\n    },\n    {\n      \"id\": \"tx-008\",\n      \"date\": \"2026-10-28\",\n      \"category\": \"Продукти\",\n      \"description\": \"Супермаркет\",\n      \"amount\": 1100.0\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_8732422401030017405"
+            },
+            {
+              "type": "ai",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "У жовтні 2026 року ви витратили на «Продукти» **3800** (загалом було 3 транзакції).\n\nОсь деталі цих витрат:\n1. **01.10.2026** — 1200 (Супермаркет)\n2. **12.10.2026** — 1500 (Ринок)\n3. **28.10.2026** — 1100 (Супермаркет)",
+                  "extras": {
+                    "signature": "EpYBCpMBAVjVB3vGQLP5MFJexcIiDTNNMazdB/6Ksmnk5FC3qlIUyqAHmbPhv+8ddjc0d2VEoOs9sL+V/KmVnifWz/qDiAdDqzF/PYtkQocIAcLJ0YLJM+Ak2od0W+lmElN5VuJcCUE/DmeTkTDtRLI9ld4mzPVp8j2rylFQMpgCs6bH2UpmRNXOhBfFKMWfwIposop1xl/F"
+                  }
+                }
+              ]
+            }
+          ],
+          "output": {
+            "answer": "У жовтні 2026 року ви витратили на Продукти 3800 грн.",
+            "confidence": 1.0,
+            "sources": [
+              "query_transactions"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "category": "Продукти",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_8732422401030017405"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:23.550123+00:00",
+          "duration_ms": 818.574,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 2,
+          "node_name": "runtime",
+          "input": {
+            "query": "Скільки я витратив на Продукти у жовтні 2026?"
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:23.550605+00:00",
+          "duration_ms": 2256.104,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    },
+    {
+      "test_id": "LIVE-MEDIUM-BUDGET",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 2,
+      "tools_used": [
+        "summarize_spending",
+        "check_budget_status"
+      ],
+      "elapsed_ms": 2228.231,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати на Продукти за жовтень 2026 року, а потім окремо перевір, чи перевищила ця категорія бюджетний ліміт. Для відповіді обов'язково використай два tools: summarize_spending для фактичної суми та check_budget_status для перевірки ліміту. Назви суму і величину перевищення."
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "categories": [
+                    "Продукти"
+                  ]
+                },
+                "id": "call_17236651892329427908"
+              },
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "categories": [
+                    "Продукти"
+                  ],
+                  "month": "2026-10"
+                },
+                "id": "call_17236651892329431023"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "categories": [
+                  "Продукти"
+                ]
+              },
+              "id": "call_17236651892329427908"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "categories": [
+                  "Продукти"
+                ],
+                "month": "2026-10"
+              },
+              "id": "call_17236651892329431023"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:24.179576+00:00",
+          "duration_ms": 627.663,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "categories": [
+                    "Продукти"
+                  ]
+                },
+                "id": "call_17236651892329427908"
+              },
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "categories": [
+                    "Продукти"
+                  ],
+                  "month": "2026-10"
+                },
+                "id": "call_17236651892329431023"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"by_category\": {\n    \"Продукти\": 3800.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329427908"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329431023"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "categories": [
+                  "Продукти"
+                ]
+              },
+              "id": "call_17236651892329427908"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "categories": [
+                  "Продукти"
+                ],
+                "month": "2026-10"
+              },
+              "id": "call_17236651892329431023"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:24.184215+00:00",
+          "duration_ms": 3.449,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати на Продукти за жовтень 2026 року, а потім окремо перевір, чи перевищила ця категорія бюджетний ліміт. Для відповіді обов'язково використай два tools: summarize_spending для фактичної суми та check_budget_status для перевірки ліміту. Назви суму і величину перевищення."
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "categories": [
+                      "Продукти"
+                    ]
+                  },
+                  "id": "call_17236651892329427908"
+                },
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "categories": [
+                      "Продукти"
+                    ],
+                    "month": "2026-10"
+                  },
+                  "id": "call_17236651892329431023"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"by_category\": {\n    \"Продукти\": 3800.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329427908"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329431023"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [
+              {
+                "type": "text",
+                "text": "За жовтень 2026 року витрати на категорію **«Продукти»** становили **3800** (згідно з даними `summarize_spending`).\n\nПеревірка бюджетного ліміту (`check_budget_status`) показала наступне:\n* Встановлений ліміт: **3500**\n* Фактичні витрати: **3800**\n* Величина перевищення: **300** (категорія перевищила ліміт).",
+                "extras": {
+                  "signature": "EpYBCpMBAVjVB3vLSIApflA/iakqWwyNOmIgcyXkmJ1ENap1c9K4y2qEW0k4zvK+ETW7/0q1t3U6i5ee+E1n6JBK9RSp0HALZfDukmpCI740O+BnMb4k/6LuL4zyj2WRnh3BLJjTkmLgp4yHvgGndzpmO6rwpSs6gGyS3QC7f701De7D/545VhFlmzBp4gAFPQ9i66q9rkSn"
+                }
+              }
+            ]
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:25.023457+00:00",
+          "duration_ms": 838.595,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати на Продукти за жовтень 2026 року, а потім окремо перевір, чи перевищила ця категорія бюджетний ліміт. Для відповіді обов'язково використай два tools: summarize_spending для фактичної суми та check_budget_status для перевірки ліміту. Назви суму і величину перевищення."
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "categories": [
+                      "Продукти"
+                    ]
+                  },
+                  "id": "call_17236651892329427908"
+                },
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "categories": [
+                      "Продукти"
+                    ],
+                    "month": "2026-10"
+                  },
+                  "id": "call_17236651892329431023"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 3,\n  \"total\": 3800.0,\n  \"by_category\": {\n    \"Продукти\": 3800.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329427908"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_17236651892329431023"
+            },
+            {
+              "type": "ai",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "За жовтень 2026 року витрати на категорію **«Продукти»** становили **3800** (згідно з даними `summarize_spending`).\n\nПеревірка бюджетного ліміту (`check_budget_status`) показала наступне:\n* Встановлений ліміт: **3500**\n* Фактичні витрати: **3800**\n* Величина перевищення: **300** (категорія перевищила ліміт).",
+                  "extras": {
+                    "signature": "EpYBCpMBAVjVB3vLSIApflA/iakqWwyNOmIgcyXkmJ1ENap1c9K4y2qEW0k4zvK+ETW7/0q1t3U6i5ee+E1n6JBK9RSp0HALZfDukmpCI740O+BnMb4k/6LuL4zyj2WRnh3BLJjTkmLgp4yHvgGndzpmO6rwpSs6gGyS3QC7f701De7D/545VhFlmzBp4gAFPQ9i66q9rkSn"
+                  }
+                }
+              ]
+            }
+          ],
+          "output": {
+            "answer": "У жовтні 2026 року витрати на категорію \"Продукти\" склали 3800 грн. Бюджетний ліміт для цієї категорії було перевищено на 300 грн.",
+            "confidence": 1.0,
+            "sources": [
+              "summarize_spending",
+              "check_budget_status"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "categories": [
+                  "Продукти"
+                ]
+              },
+              "id": "call_17236651892329427908"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "categories": [
+                  "Продукти"
+                ],
+                "month": "2026-10"
+              },
+              "id": "call_17236651892329431023"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:25.778299+00:00",
+          "duration_ms": 753.959,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 2,
+          "node_name": "runtime",
+          "input": {
+            "query": "Підсумуй витрати на Продукти за жовтень 2026 року, а потім окремо перевір, чи перевищила ця категорія бюджетний ліміт. Для відповіді обов'язково використай два tools: summarize_spending для фактичної суми та check_budget_status для перевірки ліміту. Назви суму і величину перевищення."
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:25.778955+00:00",
+          "duration_ms": 2228.231,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    },
+    {
+      "test_id": "LIVE-AUDIT",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 2,
+      "tools_used": [
+        "summarize_spending",
+        "check_budget_status"
+      ],
+      "elapsed_ms": 2393.969,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну суму, кількість транзакцій, категорії з перевищенням ліміту та розмір кожного перевищення. Не перераховуй кожну транзакцію."
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31"
+                },
+                "id": "call_2429522370273112967"
+              },
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "call_2429522370273115442"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_2429522370273112967"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "call_2429522370273115442"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:26.532297+00:00",
+          "duration_ms": 751.799,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": [],
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31"
+                },
+                "id": "call_2429522370273112967"
+              },
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "call_2429522370273115442"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 9,\n  \"total\": 8000.0,\n  \"by_category\": {\n    \"Комунальні\": 2000.0,\n    \"Продукти\": 3800.0,\n    \"Розваги\": 1200.0,\n    \"Транспорт\": 1000.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273112967"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Транспорт\",\n      \"actual\": 1000.0,\n      \"limit\": 1200.0,\n      \"difference\": -200.0,\n      \"exceeded\": false\n    },\n    {\n      \"category\": \"Розваги\",\n      \"actual\": 1200.0,\n      \"limit\": 1000.0,\n      \"difference\": 200.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Комунальні\",\n      \"actual\": 2000.0,\n      \"limit\": 2500.0,\n      \"difference\": -500.0,\n      \"exceeded\": false\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273115442"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_2429522370273112967"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "call_2429522370273115442"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:26.536741+00:00",
+          "duration_ms": 3.276,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну суму, кількість транзакцій, категорії з перевищенням ліміту та розмір кожного перевищення. Не перераховуй кожну транзакцію."
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "call_2429522370273112967"
+                },
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "call_2429522370273115442"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 9,\n  \"total\": 8000.0,\n  \"by_category\": {\n    \"Комунальні\": 2000.0,\n    \"Продукти\": 3800.0,\n    \"Розваги\": 1200.0,\n    \"Транспорт\": 1000.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273112967"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Транспорт\",\n      \"actual\": 1000.0,\n      \"limit\": 1200.0,\n      \"difference\": -200.0,\n      \"exceeded\": false\n    },\n    {\n      \"category\": \"Розваги\",\n      \"actual\": 1200.0,\n      \"limit\": 1000.0,\n      \"difference\": 200.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Комунальні\",\n      \"actual\": 2000.0,\n      \"limit\": 2500.0,\n      \"difference\": -500.0,\n      \"exceeded\": false\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273115442"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": [
+              {
+                "type": "text",
+                "text": "**Аудит бюджету за жовтень 2026 року:**\n\n* **Загальна сума витрат:** 8 000\n* **Кількість транзакцій:** 9\n\n**Категорії з перевищенням ліміту:**\n* **Продукти:** перевищення на 300\n* **Розваги:** перевищення на 200",
+                "extras": {
+                  "signature": "EpYBCpMBAVjVB3t1IK0EP0TXo6tKXVHR/zwfCdulcw/vMTiLVanCthASnSPFvof6IY0k7U8nw3BvpBPCDU2pXIsIpNxFljb3Kg2vOhLYAnW8ajx+Vw2tVyKb+y3VM9itqlHPX3uTMQbM2aMC2uuYBlHA4lhFhagDj03EP/dFu61UNpW4lP4t3CWRiqxAexf3HtyNFAppVaA5"
+                }
+              }
+            ]
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:27.329365+00:00",
+          "duration_ms": 791.862,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну суму, кількість транзакцій, категорії з перевищенням ліміту та розмір кожного перевищення. Не перераховуй кожну транзакцію."
+            },
+            {
+              "type": "ai",
+              "content": [],
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "call_2429522370273112967"
+                },
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "call_2429522370273115442"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2026-10-31\"\n  },\n  \"count\": 9,\n  \"total\": 8000.0,\n  \"by_category\": {\n    \"Комунальні\": 2000.0,\n    \"Продукти\": 3800.0,\n    \"Розваги\": 1200.0,\n    \"Транспорт\": 1000.0\n  },\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273112967"
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"month\": \"2026-10\",\n  \"categories\": [\n    {\n      \"category\": \"Продукти\",\n      \"actual\": 3800.0,\n      \"limit\": 3500.0,\n      \"difference\": 300.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Транспорт\",\n      \"actual\": 1000.0,\n      \"limit\": 1200.0,\n      \"difference\": -200.0,\n      \"exceeded\": false\n    },\n    {\n      \"category\": \"Розваги\",\n      \"actual\": 1200.0,\n      \"limit\": 1000.0,\n      \"difference\": 200.0,\n      \"exceeded\": true\n    },\n    {\n      \"category\": \"Комунальні\",\n      \"actual\": 2000.0,\n      \"limit\": 2500.0,\n      \"difference\": -500.0,\n      \"exceeded\": false\n    }\n  ],\n  \"no_data\": false\n}",
+              "tool_call_id": "call_2429522370273115442"
+            },
+            {
+              "type": "ai",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "**Аудит бюджету за жовтень 2026 року:**\n\n* **Загальна сума витрат:** 8 000\n* **Кількість транзакцій:** 9\n\n**Категорії з перевищенням ліміту:**\n* **Продукти:** перевищення на 300\n* **Розваги:** перевищення на 200",
+                  "extras": {
+                    "signature": "EpYBCpMBAVjVB3t1IK0EP0TXo6tKXVHR/zwfCdulcw/vMTiLVanCthASnSPFvof6IY0k7U8nw3BvpBPCDU2pXIsIpNxFljb3Kg2vOhLYAnW8ajx+Vw2tVyKb+y3VM9itqlHPX3uTMQbM2aMC2uuYBlHA4lhFhagDj03EP/dFu61UNpW4lP4t3CWRiqxAexf3HtyNFAppVaA5"
+                  }
+                }
+              ]
+            }
+          ],
+          "output": {
+            "answer": "Загальна сума витрат за жовтень 2026 року склала 8000 грн за 9 транзакцій. Виявлено перевищення ліміту у двох категоріях: «Продукти» (перевищення на 300 грн) та «Розваги» (перевищення на 200 грн).",
+            "confidence": 1.0,
+            "sources": [
+              "default_api:summarize_spending",
+              "default_api:check_budget_status",
+              "summarize_spending",
+              "check_budget_status"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "call_2429522370273112967"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "call_2429522370273115442"
+            }
+          ],
+          "timestamp": "2026-11-28T18:40:28.172631+00:00",
+          "duration_ms": 842.361,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 2,
+          "node_name": "runtime",
+          "input": {
+            "query": "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну суму, кількість транзакцій, категорії з перевищенням ліміту та розмір кожного перевищення. Не перераховуй кожну транзакцію."
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-11-28T18:40:28.173109+00:00",
+          "duration_ms": 2393.969,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    }
+  ]
+}

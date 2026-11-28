@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-11-28T18:40:28.194789+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 6,
+    "passed": 6
+  },
+  "runs": [
+    {
+      "test_id": "LIVE-SIMPLE",
+      "complexity": "simple",
+      "query": "Скільки я витратив на Продукти у жовтні 2026?",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": false,
+        "timeout_reached": false,
+        "loop_detected": false
+      },
+      "expected": {
+        "status": "completed",
+        "required_tools": [
+          "query_transactions"
+        ],
+        "answer_fragments": [
+          "3800"
+        ]
+      },
+      "actual": {
+        "status": "completed",
+        "stop_reason": "completed",
+        "answer": "У жовтні 2026 року ви витратили на Продукти 3800 грн.",
+        "confidence": 1.0,
+        "sources": [
+          "query_transactions"
+        ],
+        "step_count": 2,
+        "tools_used": [
+          "query_transactions"
+        ],
+        "elapsed_ms": 2256.104
+      }
+    },
+    {
+      "test_id": "LIVE-MEDIUM-BUDGET",
+      "complexity": "medium",
+      "query": "Підсумуй витрати на Продукти за жовтень 2026 року, а потім окремо перевір, чи перевищила ця категорія бюджетний ліміт. Для відповіді обов'язково використай два tools: summarize_spending для фактичної суми та check_budget_status для перевірки ліміту. Назви суму і величину перевищення.",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": false,
+        "timeout_reached": false,
+        "loop_detected": false
+      },
+      "expected": {
+        "status": "completed",
+        "required_tools": [
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "answer_fragments": [
+          "3800",
+          "300",
+          "Продукти"
+        ]
+      },
+      "actual": {
+        "status": "completed",
+        "stop_reason": "completed",
+        "answer": "У жовтні 2026 року витрати на категорію \"Продукти\" склали 3800 грн. Бюджетний ліміт для цієї категорії було перевищено на 300 грн.",
+        "confidence": 1.0,
+        "sources": [
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "step_count": 2,
+        "tools_used": [
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "elapsed_ms": 2228.231
+      }
+    },
+    {
+      "test_id": "LIVE-AUDIT",
+      "complexity": "complex",
+      "query": "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну суму, кількість транзакцій, категорії з перевищенням ліміту та розмір кожного перевищення. Не перераховуй кожну транзакцію.",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": false,
+        "timeout_reached": false,
+        "loop_detected": false
+      },
+      "expected": {
+        "status": "completed",
+        "required_tools": [
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "answer_fragments": [
+          "8000",
+          "Продукти",
+          "Розваги",
+          "300",
+          "200"
+        ]
+      },
+      "actual": {
+        "status": "completed",
+        "stop_reason": "completed",
+        "answer": "Загальна сума витрат за жовтень 2026 року склала 8000 грн за 9 транзакцій. Виявлено перевищення ліміту у двох категоріях: «Продукти» (перевищення на 300 грн) та «Розваги» (перевищення на 200 грн).",
+        "confidence": 1.0,
+        "sources": [
+          "default_api:summarize_spending",
+          "default_api:check_budget_status",
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "step_count": 2,
+        "tools_used": [
+          "summarize_spending",
+          "check_budget_status"
+        ],
+        "elapsed_ms": 2393.969
+      }
+    },
+    {
+      "test_id": "GUARD-MAX-STEPS",
+      "complexity": "safety",
+      "query": "Демонстрація max_steps",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": true,
+        "timeout_reached": false,
+        "loop_detected": false
+      },
+      "expected": {
+        "status": "max_steps_reached"
+      },
+      "actual": {
+        "status": "max_steps_reached",
+        "stop_reason": "max_steps_reached",
+        "answer": "Частковий результат. Причина: max_steps_reached.",
+        "confidence": 0.5,
+        "sources": [
+          "guard:max_steps_reached",
+          "query_transactions"
+        ],
+        "step_count": 1,
+        "tools_used": [
+          "query_transactions"
+        ],
+        "elapsed_ms": 1.9
+      }
+    },
+    {
+      "test_id": "GUARD-TIMEOUT",
+      "complexity": "safety",
+      "query": "Демонстрація timeout",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": false,
+        "timeout_reached": true,
+        "loop_detected": false
+      },
+      "expected": {
+        "status": "timeout_reached"
+      },
+      "actual": {
+        "status": "timeout_reached",
+        "stop_reason": "timeout_reached",
+        "answer": "Частковий результат. Причина: timeout_reached.",
+        "confidence": 0.5,
+        "sources": [
+          "guard:timeout_reached"
+        ],
+        "step_count": 1,
+        "tools_used": [],
+        "elapsed_ms": 50.0
+      }
+    },
+    {
+      "test_id": "GUARD-LOOP",
+      "complexity": "safety",
+      "query": "Демонстрація loop detection",
+      "passed": true,
+      "limits": {
+        "max_steps_reached": false,
+        "timeout_reached": false,
+        "loop_detected": true
+      },
+      "expected": {
+        "status": "loop_detected"
+      },
+      "actual": {
+        "status": "loop_detected",
+        "stop_reason": "loop_detected",
+        "answer": "Частковий результат. Причина: loop_detected.",
+        "confidence": 0.5,
+        "sources": [
+          "guard:loop_detected",
+          "query_transactions"
+        ],
+        "step_count": 3,
+        "tools_used": [
+          "query_transactions"
+        ],
+        "elapsed_ms": 4.672
+      }
+    }
+  ]
+}
