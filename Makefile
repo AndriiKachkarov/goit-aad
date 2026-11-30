@@ -7,7 +7,7 @@ PYTHONPATH := $(CURDIR)
 help:
 	@echo "Available targets:"
 	@echo "  make install     Create the virtual environment and install dependencies"
-	@echo "  make run         Run live scenarios and generate JSON artifacts"
+	@echo "  make run         Run Plan-and-Execute scenarios and generate agent_state.db"
 	@echo "  make test        Run offline tests"
 	@echo "  make test-live   Run Gemini live acceptance tests"
 	@echo "  make test-all    Run the complete test suite"
@@ -25,7 +25,8 @@ test-offline:
 	PYTHONPATH="$(PYTHONPATH)" $(PYTHON) -m pytest -q -m 'not live'
 
 test-live:
-	PYTHONPATH="$(PYTHONPATH)" $(PYTHON) -m pytest tests/test_live_agent.py -q -m live
+	PYTHONPATH="$(PYTHONPATH)" $(PYTHON) -m pytest tests/test_live_plan_execute.py -q -m live
+
 
 test-all:
 	PYTHONPATH="$(PYTHONPATH)" $(PYTHON) -m pytest -q

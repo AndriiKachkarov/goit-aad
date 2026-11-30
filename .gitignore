@@ -14,3 +14,13 @@ __pycache__/
 
 .env
 .env.local
+
+# SQLite temporary WAL files (keep main db)
+*.db-shm
+*.db-wal
+
+# ChromaDB local index cache
+chroma_db/
+
+.pytest_cache/
+.superpowers/

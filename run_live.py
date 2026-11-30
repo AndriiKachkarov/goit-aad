@@ -1,309 +1,505 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
+import re
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.types import Command
 
-from agent import build_graph, run_query
-from logger import write_test_results, write_trajectory
-from provider import build_gemini_models, load_provider_config
-from safety import RunConfig
-
-
-@dataclass(frozen=True)
-class LiveCase:
-    test_id: str
-    complexity: str
-    query: str
-    required_tools: tuple[str, ...]
-    expected_fragments: tuple[str, ...]
-
-
-LIVE_CASES = (
-    LiveCase(
-        test_id="LIVE-SIMPLE",
-        complexity="simple",
-        query="Скільки я витратив на Продукти у жовтні 2026?",
-        required_tools=("query_transactions",),
-        expected_fragments=("3800",),
-    ),
-    LiveCase(
-        test_id="LIVE-MEDIUM-BUDGET",
-        complexity="medium",
-        query=(
-            "Підсумуй витрати на Продукти за жовтень 2026 року, а потім "
-            "окремо перевір, чи перевищила ця категорія бюджетний ліміт. "
-            "Для відповіді обов'язково використай два tools: "
-            "summarize_spending для фактичної суми та check_budget_status "
-            "для перевірки ліміту. Назви суму і величину перевищення."
-        ),
-        required_tools=("summarize_spending", "check_budget_status"),
-        expected_fragments=("3800", "300", "Продукти"),
-    ),
-    LiveCase(
-        test_id="LIVE-AUDIT",
-        complexity="complex",
-        query=(
-            "Стисло зроби аудит бюджету за жовтень 2026 року: назви загальну "
-            "суму, кількість транзакцій, категорії з перевищенням ліміту "
-            "та розмір кожного перевищення. Не перераховуй кожну транзакцію."
-        ),
-        required_tools=("summarize_spending", "check_budget_status"),
-        expected_fragments=("8000", "Продукти", "Розваги", "300", "200"),
-    ),
+from knowledge import init_knowledge_base
+from plan_execute import (
+    DEFAULT_DB_PATH,
+    Plan,
+    ReplanDecision,
+    create_plan_and_execute_graph,
+    get_sqlite_saver,
 )
+from provider import build_gemini_plan_execute_models, load_provider_config
 
 
-def _guard_tool_call(call_id: str) -> dict[str, Any]:
-    return {
-        "name": "query_transactions",
-        "args": {
-            "start_date": "2026-10-01",
-            "end_date": "2026-10-31",
-            "category": "Продукти",
-        },
-        "id": call_id,
-        "type": "tool_call",
-    }
+class MockPlanner:
+    def __init__(self, steps: list[str]):
+        self.steps = steps
+
+    def invoke(self, _prompt: str):
+        return Plan(goal="Фінансовий аналіз та оптимізація", steps=self.steps)
 
 
-class _SingleToolAgent:
-    def invoke(self, messages: object) -> AIMessage:
-        del messages
-        return AIMessage(
-            content="",
-            tool_calls=[_guard_tool_call("max-steps-call")],
+class DemoScenarioExecutor:
+    """Детерміновано повертає відповідь, підготовлену для поточного кроку."""
+
+    def __init__(self, responses: list[AIMessage]):
+        self.responses = responses
+
+    def invoke(self, prompt: str) -> AIMessage:
+        step_match = re.search(r"Поточний крок \((\d+)/", prompt)
+        if step_match is None:
+            raise ValueError("DemoScenarioExecutor не знайшов номер поточного кроку")
+
+        step_number = int(step_match.group(1))
+        try:
+            return self.responses[step_number - 1]
+        except IndexError as error:
+            raise ValueError(
+                f"Для кроку {step_number} не підготовлено fallback-відповідь"
+            ) from error
+
+
+class DemoReplanner:
+    """Повертає рішення replanner у визначеному порядку."""
+
+    def __init__(self, decisions: list[ReplanDecision]):
+        self.decisions = decisions
+        self.idx = 0
+
+    def invoke(self, _prompt: str) -> ReplanDecision:
+        if self.idx >= len(self.decisions):
+            return ReplanDecision(
+                action="finish",
+                reasoning="Усі підготовлені для демонстрації кроки виконано.",
+            )
+        decision = self.decisions[self.idx]
+        self.idx += 1
+        return decision
+
+
+def _demo_tool_response(
+    content: str, name: str, args: dict[str, Any], call_id: str
+) -> AIMessage:
+    message = AIMessage(content=content)
+    message.tool_calls = [{"name": name, "args": args, "id": call_id}]
+    return message
+
+
+def print_banner(title: str):
+    print("\n" + "=" * 70)
+    print(f" {title} ")
+    print("=" * 70)
+
+
+def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True):
+    print_banner("ДОМАШНЄ ЗАВДАННЯ №2: Plan-and-Execute з Memory, RAG та HITL")
+
+    # 0. Ініціалізація бази знань ChromaDB
+    print("[0/5] Ініціалізація доменної бази знань ChromaDB (≥8 документів)...")
+    kb = init_knowledge_base()
+    print(f"-> База знань активна. Завантажено документів: {kb.count()}")
+
+    provider_cfg = load_provider_config() if use_live_llm else None
+    is_live = provider_cfg is not None
+
+    if is_live:
+        print(f"-> Режим: LIVE (провайдер Google Gemini, модель {provider_cfg.model})")
+        planner_llm, executor_llm, replanner_llm = build_gemini_plan_execute_models(
+            provider_cfg
+        )
+        saver = get_sqlite_saver(db_path)
+        graph = create_plan_and_execute_graph(
+            planner_llm=planner_llm,
+            executor_llm_with_tools=executor_llm,
+            replanner_llm=replanner_llm,
+            checkpointer=saver,
+        )
+    else:
+        print("-> Режим: DEMO (Mocked LLM, ключ GEMINI_API_KEY не знайдено)")
+        planner_llm = MockPlanner(
+            [
+                "1. Отримати довідкові правила бюджету 50/30/20 через search_knowledge",
+                "2. Перевірити перевищення лімітів за жовтень 2026 через check_budget_status",
+                "3. Підсумувати витрати за жовтень через summarize_spending",
+            ]
+        )
+        executor_llm = DemoScenarioExecutor(
+            [
+                _demo_tool_response(
+                    "Шукаю правила 50/30/20",
+                    "search_knowledge",
+                    {"query": "правило 50 30 20 розподіл бюджету"},
+                    "rag-1",
+                ),
+                _demo_tool_response(
+                    "Перевіряю статус бюджету",
+                    "check_budget_status",
+                    {"month": "2026-10"},
+                    "rag-2",
+                ),
+                _demo_tool_response(
+                    "Підсумовую витрати",
+                    "summarize_spending",
+                    {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                    "rag-3",
+                ),
+            ]
+        )
+        replanner_llm = DemoReplanner(
+            [
+                ReplanDecision(
+                    action="continue",
+                    reasoning="Довідкові правила отримано, переходимо до аудиту лімітів.",
+                ),
+                ReplanDecision(
+                    action="continue",
+                    reasoning="Ліміти перевірено, переходимо до підсумку витрат.",
+                ),
+            ]
+        )
+        saver = get_sqlite_saver(db_path)
+        graph = create_plan_and_execute_graph(
+            planner_llm=planner_llm,
+            executor_llm_with_tools=executor_llm,
+            replanner_llm=replanner_llm,
+            checkpointer=saver,
         )
 
+    # ─────────────────────────────────────────────────────────────
+    # ДЕМО 1: Plan-and-Execute та Agentic RAG (Завдання 1 & 3)
+    # ─────────────────────────────────────────────────────────────
+    print_banner("1. ДЕМОНСТРАЦІЯ Plan-and-Execute та Agentic RAG")
+    thread_rag = "demo-session-rag-001"
+    config_rag = {"configurable": {"thread_id": thread_rag}}
 
-class _AdvancingClock:
-    def __init__(self) -> None:
-        self.value = 0.0
+    query_rag = "Поясни правило розподілу бюджету 50/30/20 та перевір мої ліміти за жовтень 2026"
+    print(f"Користувач: {query_rag}")
 
-    def __call__(self) -> float:
-        return self.value
+    graph.invoke(
+        {"messages": [HumanMessage(content=query_rag)]},
+        config=config_rag,
+    )
 
+    state_rag = graph.get_state(config_rag)
+    print("\nСформований план:")
+    for idx, st in enumerate(state_rag.values.get("plan", []), 1):
+        print(f"  {idx}. {st}")
+    print("\nРезультати виконання кроків:")
+    for res_step in state_rag.values.get("results", []):
+        print(f"  * {res_step}")
 
-class _TimeoutAgent:
-    def __init__(self, clock: _AdvancingClock) -> None:
-        self.clock = clock
+    # ─────────────────────────────────────────────────────────────
+    # ДЕМО 2: Persistence та відновлення стану (Завдання 2)
+    # ─────────────────────────────────────────────────────────────
+    print_banner("2. ДЕМОНСТРАЦІЯ Checkpointer (SqliteSaver) та відновлення стану")
+    print(f"-> Файл бази даних: {db_path}")
 
-    def invoke(self, messages: object) -> AIMessage:
-        del messages
-        self.clock.value = 0.05
-        return AIMessage(content="Запізніла відповідь.", tool_calls=[])
+    persistence_thread = "demo-session-persistence-001"
+    persistence_config = {"configurable": {"thread_id": persistence_thread}}
+    persistence_query = "Покажи підсумок витрат за жовтень"
 
-
-class _RepeatingToolAgent:
-    def __init__(self) -> None:
-        self.calls = 0
-
-    def invoke(self, messages: object) -> AIMessage:
-        del messages
-        self.calls += 1
-        return AIMessage(
-            content="",
-            tool_calls=[_guard_tool_call(f"loop-call-{self.calls}")],
+    if is_live:
+        persistence_planner = planner_llm
+        persistence_executor = executor_llm
+        persistence_replanner = replanner_llm
+    else:
+        persistence_planner = MockPlanner(
+            [
+                "1. Отримати транзакції за жовтень через query_transactions",
+                "2. Підсумувати витрати через summarize_spending",
+            ]
+        )
+        persistence_executor = DemoScenarioExecutor(
+            [
+                _demo_tool_response(
+                    "Отримую транзакції за жовтень",
+                    "query_transactions",
+                    {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                    "persistence-1",
+                ),
+                _demo_tool_response(
+                    "Підсумовую збережені транзакції",
+                    "summarize_spending",
+                    {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                    "persistence-2",
+                ),
+            ]
+        )
+        persistence_replanner = DemoReplanner(
+            [
+                ReplanDecision(
+                    action="continue",
+                    reasoning="Транзакції отримано, виконуємо підсумок.",
+                )
+            ]
         )
 
-
-def _guard_demonstration_runs() -> list[dict[str, Any]]:
-    max_steps_result = run_query(
-        build_graph(_SingleToolAgent(), Mock()),
-        "Демонстрація max_steps",
-        RunConfig(max_steps=1),
-        "GUARD-MAX-STEPS",
+    # Фаза A: перший процес зупиняється після executor, але до replanner.
+    saver_phase_a = get_sqlite_saver(db_path)
+    graph_phase_a = create_plan_and_execute_graph(
+        planner_llm=persistence_planner,
+        executor_llm_with_tools=persistence_executor,
+        replanner_llm=persistence_replanner,
+        checkpointer=saver_phase_a,
+        interrupt_after=["executor"],
     )
-
-    timeout_clock = _AdvancingClock()
-    timeout_result = run_query(
-        build_graph(
-            _TimeoutAgent(timeout_clock),
-            Mock(),
-            clock=timeout_clock,
-        ),
-        "Демонстрація timeout",
-        RunConfig(timeout_seconds=0.01),
-        "GUARD-TIMEOUT",
-        clock=timeout_clock,
+    graph_phase_a.invoke(
+        {"messages": [HumanMessage(content=persistence_query)]},
+        config=persistence_config,
     )
+    paused_state = graph_phase_a.get_state(persistence_config)
+    print(f"Фаза A: сесію '{persistence_thread}' призупинено після першого кроку:")
+    print(f"  - Поточний крок: {paused_state.values.get('current_step')}")
+    print(f"  - План: {paused_state.values.get('plan')}")
+    print(f"  - Накопичені результати: {paused_state.values.get('results')}")
+    print(f"  - Статус завершення: {paused_state.values.get('completed')}")
+    saver_phase_a.conn.close()
 
-    loop_result = run_query(
-        build_graph(_RepeatingToolAgent(), Mock()),
-        "Демонстрація loop detection",
-        RunConfig(),
-        "GUARD-LOOP",
-    )
-    return [max_steps_result, timeout_result, loop_result]
-
-
-def _answer_text(result: dict[str, Any]) -> str:
-    answer = result.get("final_answer")
-    if isinstance(answer, dict):
-        return str(answer.get("answer", ""))
-    return ""
-
-
-def _contains_fragment(answer: str, fragment: str) -> bool:
-    normalized_answer = (
-        answer.replace(",", "")
-        .replace(" ", "")
-        .replace("\u00a0", "")
-    )
-    return fragment in answer or fragment in normalized_answer
-
-
-def _case_report(
-    case: LiveCase,
-    result: dict[str, Any],
-) -> dict[str, Any]:
-    answer = result.get("final_answer")
-    answer_text = _answer_text(result)
-    tools_used = result.get("tools_used", [])
-    required_tools_used = all(
-        tool_name in tools_used for tool_name in case.required_tools
-    )
-    passed = (
-        result.get("status") == "completed"
-        and required_tools_used
-        and all(
-            _contains_fragment(answer_text, fragment)
-            for fragment in case.expected_fragments
+    # Фаза B: новий процес відкриває той самий файл і продовжує thread_id.
+    if is_live:
+        persistence_planner = planner_llm
+        persistence_executor = executor_llm
+        persistence_replanner = replanner_llm
+    else:
+        persistence_planner = MockPlanner(
+            [
+                "1. Отримати транзакції за жовтень через query_transactions",
+                "2. Підсумувати витрати через summarize_spending",
+            ]
         )
-    )
-    return {
-        "test_id": case.test_id,
-        "complexity": case.complexity,
-        "query": case.query,
-        "expected": {
-            "status": "completed",
-            "required_tools": list(case.required_tools),
-            "answer_fragments": list(case.expected_fragments),
-        },
-        "actual": {
-            "status": result.get("status"),
-            "stop_reason": result.get("stop_reason"),
-            "answer": answer_text,
-            "confidence": (
-                answer.get("confidence")
-                if isinstance(answer, dict)
-                else None
-            ),
-            "sources": (
-                answer.get("sources", [])
-                if isinstance(answer, dict)
-                else []
-            ),
-            "step_count": result.get("step_count"),
-            "tools_used": tools_used,
-            "elapsed_ms": result.get("elapsed_ms"),
-        },
-        "error": result.get("error"),
-        "passed": passed,
-        "limits": {
-            "max_steps_reached": (
-                result.get("stop_reason") == "max_steps_reached"
-            ),
-            "timeout_reached": (
-                result.get("stop_reason") == "timeout_reached"
-            ),
-            "loop_detected": (
-                result.get("stop_reason") == "loop_detected"
-            ),
-        },
-    }
-
-
-def _guard_report(result: dict[str, Any]) -> dict[str, Any]:
-    status = result["status"]
-    answer = result.get("final_answer") or {}
-    return {
-        "test_id": result["test_id"],
-        "complexity": "safety",
-        "query": result["query"],
-        "expected": {"status": status},
-        "actual": {
-            "status": status,
-            "stop_reason": result["stop_reason"],
-            "answer": answer.get("answer"),
-            "confidence": answer.get("confidence"),
-            "sources": answer.get("sources", []),
-            "step_count": result["step_count"],
-            "tools_used": result["tools_used"],
-            "elapsed_ms": result["elapsed_ms"],
-        },
-        "passed": status == result["stop_reason"],
-        "limits": {
-            "max_steps_reached": status == "max_steps_reached",
-            "timeout_reached": status == "timeout_reached",
-            "loop_detected": status == "loop_detected",
-        },
-    }
-
-
-def run_live(
-    *,
-    trajectory_path: Path = Path("trajectory.json"),
-    results_path: Path = Path("test_results.json"),
-) -> dict[str, Any]:
-    config = load_provider_config()
-    if config is None:
-        raise RuntimeError(
-            "Live Gemini run requires GEMINI_API_KEY and "
-            "LLM_MODEL or GEMINI_MODEL"
+        persistence_executor = DemoScenarioExecutor(
+            [
+                _demo_tool_response(
+                    "Отримую транзакції за жовтень",
+                    "query_transactions",
+                    {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                    "persistence-1",
+                ),
+                _demo_tool_response(
+                    "Підсумовую збережені транзакції",
+                    "summarize_spending",
+                    {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                    "persistence-2",
+                ),
+            ]
+        )
+        persistence_replanner = DemoReplanner(
+            [
+                ReplanDecision(
+                    action="continue",
+                    reasoning="Відновлюємо план після перезапуску процесу.",
+                )
+            ]
         )
 
-    agent_model, finalizer = build_gemini_models(config)
-    graph = build_graph(agent_model, finalizer)
-    results: list[dict[str, Any]] = []
-    reports: list[dict[str, Any]] = []
-
-    for case in LIVE_CASES:
-        result = run_query(
-            graph,
-            case.query,
-            RunConfig(timeout_seconds=60.0),
-            case.test_id,
-        )
-        results.append(result)
-        reports.append(_case_report(case, result))
-
-    write_trajectory(results, trajectory_path)
-    guard_runs = _guard_demonstration_runs()
-    reports.extend(_guard_report(run) for run in guard_runs)
-    report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "provider": "gemini",
-        "model": config.model,
-        "runs": reports,
-        "summary": {
-            "total": len(reports),
-            "passed": sum(report["passed"] for report in reports),
-        },
-    }
-    write_test_results(report, results_path)
-    return report
-
-
-def main() -> int:
-    report = run_live()
-    summary = report["summary"]
-    print(
-        f"Live runs: {summary['passed']}/{summary['total']} passed; "
-        "wrote trajectory.json and test_results.json"
+    saver_phase_b = get_sqlite_saver(db_path)
+    persistence_graph = create_plan_and_execute_graph(
+        planner_llm=persistence_planner,
+        executor_llm_with_tools=persistence_executor,
+        replanner_llm=persistence_replanner,
+        checkpointer=saver_phase_b,
     )
-    for run in report["runs"]:
+    restored_state = persistence_graph.get_state(persistence_config)
+    print(f"Фаза B: відновлено з thread_id '{persistence_thread}' після restart:")
+    print(f"  - Відновлений поточний крок: {restored_state.values.get('current_step')}")
+    print(f"  - Відновлений план: {restored_state.values.get('plan')}")
+    print(f"  - Попередні результати: {restored_state.values.get('results')}")
+    resumed_result = persistence_graph.invoke(None, config=persistence_config)
+    print("  - Продовження завершено:")
+    print(f"    - Поточний крок: {resumed_result.get('current_step')}")
+    print(f"    - Статус завершення: {resumed_result.get('completed')}")
+
+    config_other = {"configurable": {"thread_id": "demo-session-isolated-002"}}
+    state_other = persistence_graph.get_state(config_other)
+    print(f"Перевірка ізоляції сесії 'demo-session-isolated-002':")
+    print(f"  - Стан порожній (незалежний): {not bool(state_other.values)}")
+
+    # ─────────────────────────────────────────────────────────────
+    # ДЕМО 3: HITL — Сценарій APPROVE (Завдання 4)
+    # ─────────────────────────────────────────────────────────────
+    print_banner("3. ДЕМОНСТРАЦІЯ HITL (Human-in-the-Loop) — Сценарій APPROVE")
+    thread_hitl_app = "demo-session-hitl-approve"
+    config_hitl_app = {"configurable": {"thread_id": thread_hitl_app}}
+
+    # Для HITL викликаємо операцію переказу
+    query_hitl_app = "Заощадь 1500 грн у скарбничку залишку за жовтень через інструмент transfer_to_savings"
+    print(f"Користувач: {query_hitl_app}")
+
+    hitl_approve_graph = graph
+    if not is_live:
+        hitl_approve_graph = create_plan_and_execute_graph(
+            planner_llm=MockPlanner(
+                [
+                    "Переказати 1500 грн у скарбничку через transfer_to_savings",
+                    "Зафіксувати результат переказу",
+                ]
+            ),
+            executor_llm_with_tools=DemoScenarioExecutor(
+                [
+                    _demo_tool_response(
+                        "Ініціюю переказ у скарбничку",
+                        "transfer_to_savings",
+                        {
+                            "amount": 1500.0,
+                            "destination_account": "Скарбничка 'Подушка безпеки'",
+                            "reason": "Заощадження залишку бюджету за жовтень",
+                        },
+                        "approve-1",
+                    )
+                ]
+            ),
+            replanner_llm=DemoReplanner([]),
+            checkpointer=get_sqlite_saver(db_path),
+        )
+
+    hitl_approve_graph.invoke(
+        {"messages": [HumanMessage(content=query_hitl_app)]},
+        config=config_hitl_app,
+    )
+
+    state_hitl_app = hitl_approve_graph.get_state(config_hitl_app)
+    if state_hitl_app.next and state_hitl_app.tasks and state_hitl_app.tasks[0].interrupts:
+        inter = state_hitl_app.tasks[0].interrupts[0].value
+        print("\n[INTERRUPT TRIGGERED]")
+        print(f"Дія: {inter.get('action')}")
+        print(f"Параметри: {inter.get('args')}")
+        print(f"Повідомлення: {inter.get('message')}")
+
+        print("\n-> Оператор натискає: СХВАЛИТИ (decision = approve)")
+        res_after = hitl_approve_graph.invoke(
+            Command(resume={"decision": "approve"}),
+            config=config_hitl_app,
+        )
+        print("Результат після відновлення (Resume):")
+        for r in res_after.get("results", []):
+            print(f"  * {r}")
+        print(f"  - Статус завершення: {res_after.get('completed')}")
+    else:
+        print("Виконано без перехоплення.")
+
+    # ─────────────────────────────────────────────────────────────
+    # ДЕМО 4: HITL — Сценарій REJECT (Завдання 4)
+    # ─────────────────────────────────────────────────────────────
+    print_banner("4. ДЕМОНСТРАЦІЯ HITL (Human-in-the-Loop) — Сценарій REJECT")
+    thread_hitl_rej = "demo-session-hitl-reject"
+    config_hitl_rej = {"configurable": {"thread_id": thread_hitl_rej}}
+
+    query_hitl_rej = "Перекажи 10000 грн на новий накопичувальний рахунок через transfer_to_savings"
+    print(f"Користувач: {query_hitl_rej}")
+
+    hitl_reject_graph = graph
+    if not is_live:
+        hitl_reject_graph = create_plan_and_execute_graph(
+            planner_llm=MockPlanner(
+                [
+                    "Переказати 10000 грн у новий накопичувальний рахунок через transfer_to_savings",
+                    "Зафіксувати результат відмови",
+                ]
+            ),
+            executor_llm_with_tools=DemoScenarioExecutor(
+                [
+                    _demo_tool_response(
+                        "Ініціюю переказ у новий накопичувальний рахунок",
+                        "transfer_to_savings",
+                        {
+                            "amount": 10000.0,
+                            "destination_account": "Новий накопичувальний рахунок",
+                            "reason": "Формування резерву",
+                        },
+                        "reject-1",
+                    )
+                ]
+            ),
+            replanner_llm=DemoReplanner([]),
+            checkpointer=get_sqlite_saver(db_path),
+        )
+
+    hitl_reject_graph.invoke(
+        {"messages": [HumanMessage(content=query_hitl_rej)]},
+        config=config_hitl_rej,
+    )
+
+    state_hitl_rej = hitl_reject_graph.get_state(config_hitl_rej)
+    if state_hitl_rej.next and state_hitl_rej.tasks and state_hitl_rej.tasks[0].interrupts:
+        inter = state_hitl_rej.tasks[0].interrupts[0].value
+        print("\n[INTERRUPT TRIGGERED]")
+        print(f"Дія: {inter.get('action')}")
+        print(f"Параметри: {inter.get('args')}")
+
         print(
-            f"{run['test_id']}: status={run['actual']['status']}, "
-            f"tools={run['actual']['tools_used']}, "
-            f"passed={run['passed']}"
+            "\n-> Оператор натискає: ВІДХИЛИТИ "
+            "(decision = reject, причина: 'Сума перевищує вільний залишок')"
         )
-    return 0 if summary["passed"] == summary["total"] else 1
+        res_after_rej = hitl_reject_graph.invoke(
+            Command(
+                resume={
+                    "decision": "reject",
+                    "reason": "Сума перевищує вільний залишок",
+                }
+            ),
+            config=config_hitl_rej,
+        )
+        print("Результат після відновлення (Resume):")
+        for r in res_after_rej.get("results", []):
+            print(f"  * {r}")
+        print(f"  - Статус завершення: {res_after_rej.get('completed')}")
+
+    # ─────────────────────────────────────────────────────────────
+    # ДЕМО 5: HITL — Сценарій EDIT (Завдання 4)
+    # ─────────────────────────────────────────────────────────────
+    print_banner("5. ДЕМОНСТРАЦІЯ HITL (Human-in-the-Loop) — Сценарій EDIT")
+    thread_hitl_edit = "demo-session-hitl-edit"
+    config_hitl_edit = {"configurable": {"thread_id": thread_hitl_edit}}
+
+    query_hitl_edit = (
+        "Підготуй переказ 3000 грн у скарбничку, але дозволь оператору "
+        "скоригувати параметри"
+    )
+    print(f"Користувач: {query_hitl_edit}")
+
+    hitl_edit_graph = graph
+    if not is_live:
+        hitl_edit_graph = create_plan_and_execute_graph(
+            planner_llm=MockPlanner(
+                [
+                    "Підготувати переказ 3000 грн через transfer_to_savings",
+                    "Зафіксувати відредагований результат",
+                ]
+            ),
+            executor_llm_with_tools=DemoScenarioExecutor(
+                [
+                    _demo_tool_response(
+                        "Ініціюю переказ із параметрами для редагування",
+                        "transfer_to_savings",
+                        {
+                            "amount": 3000.0,
+                            "destination_account": "Скарбничка",
+                            "reason": "Початкове заощадження",
+                        },
+                        "edit-1",
+                    )
+                ]
+            ),
+            replanner_llm=DemoReplanner([]),
+            checkpointer=get_sqlite_saver(db_path),
+        )
+
+    hitl_edit_graph.invoke(
+        {"messages": [HumanMessage(content=query_hitl_edit)]},
+        config=config_hitl_edit,
+    )
+    state_hitl_edit = hitl_edit_graph.get_state(config_hitl_edit)
+    if state_hitl_edit.next and state_hitl_edit.tasks and state_hitl_edit.tasks[0].interrupts:
+        inter = state_hitl_edit.tasks[0].interrupts[0].value
+        print("\n[INTERRUPT TRIGGERED]")
+        print(f"Дія: {inter.get('action')}")
+        print(f"Початкові параметри: {inter.get('args')}")
+
+        edited_args = {
+            "amount": 1000.0,
+            "destination_account": "Резервний фонд",
+            "reason": "Скориговане заощадження",
+        }
+        print(f"\n-> Оператор натискає: РЕДАГУВАТИ (decision = edit): {edited_args}")
+        res_after_edit = hitl_edit_graph.invoke(
+            Command(resume={"decision": "edit", "args": edited_args}),
+            config=config_hitl_edit,
+        )
+        print("Результат після відновлення (Resume):")
+        for r in res_after_edit.get("results", []):
+            print(f"  * {r}")
+        print(f"  - Статус завершення: {res_after_edit.get('completed')}")
+
+    print_banner("ДЕМОНСТРАЦІЯ УСПІШНО ЗАВЕРШЕНА!")
+    print(f"Файл SQLite збережено: {db_path} ({Path(db_path).stat().st_size} байт)")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    run_demonstrations()

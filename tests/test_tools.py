@@ -9,10 +9,12 @@ from tools import (
     CompareCategoriesInput,
     QueryTransactionsInput,
     SummarizeSpendingInput,
+    TransferToSavingsInput,
     check_budget_status,
     compare_categories,
     query_transactions,
     summarize_spending,
+    transfer_to_savings,
 )
 
 OCTOBER = {"start_date": "2026-10-01", "end_date": "2026-10-31"}
@@ -154,3 +156,29 @@ def test_query_transactions_marks_unknown_category_as_no_data() -> None:
     assert result["total"] == 0.0
     assert result["transactions"] == []
     assert result["no_data"] is True
+
+
+def test_transfer_to_savings_returns_success() -> None:
+    result = json.loads(
+        transfer_to_savings.invoke(
+            {
+                "amount": 2500.0,
+                "destination_account": "Скарбничка / Резервний фонд",
+                "reason": "Заощадження залишку бюджету за жовтень",
+            }
+        )
+    )
+
+    assert result["status"] == "success"
+    assert result["amount"] == 2500.0
+    assert "transaction_id" in result
+    assert result["destination_account"] == "Скарбничка / Резервний фонд"
+
+
+def test_transfer_to_savings_rejects_invalid_input() -> None:
+    with pytest.raises(ValidationError):
+        TransferToSavingsInput(amount=-100, destination_account="Резерв", reason="Тест")
+    with pytest.raises(ValidationError):
+        TransferToSavingsInput(amount=100, destination_account="   ", reason="Тест")
+    with pytest.raises(ValidationError):
+        TransferToSavingsInput(amount=100, destination_account="Резерв", reason="")
