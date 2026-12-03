@@ -1,9 +1,6 @@
 from pydantic import SecretStr
 
-from provider import (
-    ProviderConfig,
-    load_provider_config,
-)
+from provider import load_provider_config
 
 
 def test_missing_provider_configuration_is_explicitly_skipped() -> None:

@@ -4,11 +4,10 @@ import os
 from collections.abc import Mapping
 
 from dotenv import load_dotenv
-from langchain_core.runnables import Runnable, RunnableLambda
+from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, SecretStr
 
-from agent import AgentAnswer
-from tools import TOOLS
+from plan_execute import ALL_AGENT_TOOLS, Plan, ReplanDecision
 
 
 class ProviderConfig(BaseModel):
@@ -35,25 +34,19 @@ def load_provider_config(
     return ProviderConfig(model=model, api_key=SecretStr(api_key))
 
 
-def build_gemini_models(config: ProviderConfig) -> tuple[Runnable, Runnable]:
-    from langchain_google_genai import ChatGoogleGenerativeAI
-
-    chat_model = ChatGoogleGenerativeAI(
+def build_gemini_plan_execute_models(config: ProviderConfig):
+    """Створює моделі для вузлів Plan-and-Execute агента."""
+    base_chat = ChatGoogleGenerativeAI(
         model=config.model,
         google_api_key=config.api_key.get_secret_value(),
         temperature=0,
     )
-    agent_model = chat_model.bind_tools(TOOLS)
-    structured_model = chat_model.with_structured_output(AgentAnswer)
 
-    def finalize(payload: dict[str, object]) -> object:
-        messages = list(payload["messages"])
-        if (
-            messages
-            and getattr(messages[-1], "type", None) == "ai"
-            and not getattr(messages[-1], "tool_calls", [])
-        ):
-            messages = messages[:-1]
-        return structured_model.invoke(messages)
+    planner_llm = base_chat.with_structured_output(Plan)
+    executor_llm = base_chat.bind_tools(ALL_AGENT_TOOLS)
+    replanner_llm = base_chat.with_structured_output(ReplanDecision)
 
-    return agent_model, RunnableLambda(finalize)
+    return planner_llm, executor_llm, replanner_llm
+
+
+

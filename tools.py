@@ -227,6 +227,24 @@ class CheckBudgetStatusInput(BaseModel):
         return _normalize_category_list(values)
 
 
+class TransferToSavingsInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    amount: float = Field(gt=0, description="Сума переказу в гривнях (більше нуля).")
+    destination_account: str = Field(
+        description="Цільовий накопичувальний рахунок або скарбничка."
+    )
+    reason: str = Field(description="Призначення або обґрунтування переказу.")
+
+    @field_validator("destination_account", "reason")
+    @classmethod
+    def validate_non_empty(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("поле не може бути порожнім")
+        return value
+
+
 def _json_output(payload: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
@@ -372,9 +390,35 @@ def check_budget_status(
     )
 
 
+@tool(args_schema=TransferToSavingsInput)
+def transfer_to_savings(
+    amount: float,
+    destination_account: str,
+    reason: str,
+) -> str:
+    """Переказ коштів на накопичувальний рахунок або скарбничку (РИЗИКОВА ДІЯ).
+
+    Використовуйте цей інструмент для збереження залишку бюджету або формування
+    фінансової подушки безпеки. Дія є фінансовою та вимагає підтвердження людини.
+    """
+    transaction_id = f"tx_sav_{int(amount * 100)}"
+    return _json_output(
+        {
+            "status": "success",
+            "transaction_id": transaction_id,
+            "amount": amount,
+            "destination_account": destination_account,
+            "reason": reason,
+            "message": f"Успішно переказано {amount} грн на {destination_account}",
+        }
+    )
+
+
 TOOLS: list[BaseTool] = [
     query_transactions,
     summarize_spending,
     compare_categories,
     check_budget_status,
+    transfer_to_savings,
 ]
+
