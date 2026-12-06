@@ -8,6 +8,20 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 
+def _interrupt_value(state: Any) -> dict[str, Any] | None:
+    if state.next and state.tasks and state.tasks[0].interrupts:
+        return state.tasks[0].interrupts[0].value
+    if state.next == ("risky_action",):
+        pending_risk = state.values.get("pending_risk")
+        if pending_risk is not None:
+            return {
+                "action": pending_risk["name"],
+                "args": pending_risk.get("args", {}),
+                "call_id": pending_risk.get("call_id"),
+            }
+    return None
+
+
 def run_hitl_cycle(
     graph: CompiledStateGraph,
     user_query: str,
@@ -25,9 +39,9 @@ def run_hitl_cycle(
     config = {"configurable": {"thread_id": thread_id}}
 
     state = graph.get_state(config)
+    interrupt_val = _interrupt_value(state)
     # Якщо граф уже зупинений на interrupt
-    if state.next and state.tasks and state.tasks[0].interrupts:
-        interrupt_val = state.tasks[0].interrupts[0].value
+    if interrupt_val is not None:
         if decision_handler:
             decision = decision_handler(interrupt_val)
             return graph.invoke(Command(resume=decision), config=config)
@@ -40,8 +54,8 @@ def run_hitl_cycle(
     )
 
     state = graph.get_state(config)
-    if state.next and state.tasks and state.tasks[0].interrupts:
-        interrupt_val = state.tasks[0].interrupts[0].value
+    interrupt_val = _interrupt_value(state)
+    if interrupt_val is not None:
         if decision_handler:
             decision = decision_handler(interrupt_val)
             return graph.invoke(Command(resume=decision), config=config)

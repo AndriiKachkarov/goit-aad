@@ -1,0 +1,33 @@
+{
+  "provider": "offline",
+  "model": "deterministic-demo",
+  "summary": {
+    "runs": 6
+  },
+  "runs": [
+    {
+      "test_id": "DEMO-SIMPLE",
+      "query": "Скільки витрачено на продукти?"
+    },
+    {
+      "test_id": "DEMO-MEDIUM",
+      "query": "Підсумуй витрати й перевір ліміти."
+    },
+    {
+      "test_id": "DEMO-COMPLEX",
+      "query": "Поясни правило 50/30/20 і перевір бюджет."
+    },
+    {
+      "test_id": "GUARD-MAX-STEPS",
+      "query": "Демонстрація max_steps"
+    },
+    {
+      "test_id": "GUARD-TIMEOUT",
+      "query": "Демонстрація timeout"
+    },
+    {
+      "test_id": "GUARD-LOOP",
+      "query": "Демонстрація loop detection"
+    }
+  ]
+}

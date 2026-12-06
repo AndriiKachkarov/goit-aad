@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 from collections.abc import Mapping
 from typing import Annotated, Any, Literal, TypedDict
 
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
+from langchain_core.messages import (
+    AIMessage,
+    AnyMessage,
+    BaseMessage,
+    HumanMessage,
+    ToolMessage,
+)
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -12,8 +19,12 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+model_validator, model_validator
 
 from knowledge import search_knowledge
+from prompts import build_finance_messages
+from react_runtime import ReactStepResult, run_react_step
+from safety import RunConfig
 from tools import TOOLS
 
 DEFAULT_DB_PATH = "agent_state.db"
@@ -53,6 +64,14 @@ class ReplanDecision(BaseModel):
     reasoning: str = Field(
         description="Коротке пояснення причини прийнятого рішення українською мовою."
     )
+
+    @model_validator(mode="after")
+    def require_updated_steps_for_replan(self) -> ReplanDecision:
+        if self.action == "replan" and not self.updated_steps:
+            raise ValueError(
+                "Для action='replan' потрібно передати непорожній updated_steps"
+            )
+        return self
 
 
 class HITLDecision(BaseModel):
@@ -147,10 +166,17 @@ class PlanExecuteState(TypedDict, total=False):
     current_step: int
     results: list[str]
     completed: bool
+    step_messages: list[BaseMessage]
+    pending_risk: dict[str, Any] | None
+    step_tool_outputs: list[str]
+    step_last_call_signature: str | None
+    step_repeat_count: int
 
 
 # ── Router ───────────────────────────────────────────────────────
 def should_end(state: PlanExecuteState) -> Literal["executor", "__end__"]:
+    if state.get("pending_risk") is not None:
+        return END
     if state.get("completed", False):
         return END
     return "executor"
@@ -200,6 +226,11 @@ def make_planner_node(planner_llm: Any):
             "current_step": 0,
             "results": [],
             "completed": False,
+            "step_messages": [],
+            "pending_risk": None,
+            "step_tool_outputs": [],
+            "step_last_call_signature": None,
+            "step_repeat_count": 0,
             "messages": [
                 AIMessage(
                     content=f"Сформовано план для досягнення цілі '{goal_text}':\n"
@@ -211,89 +242,234 @@ def make_planner_node(planner_llm: Any):
     return planner_node
 
 
-def make_executor_node(llm_with_tools: Any, tools_by_name: dict[str, BaseTool]):
+def _bind_executor_tools(
+    llm_with_tools: Any,
+    tools_by_name: dict[str, BaseTool],
+) -> Any:
+    """Expose the complete tool catalog while execution keeps a safe subset."""
+    bind_tools = getattr(llm_with_tools, "bind_tools", None)
+    if not callable(bind_tools):
+        return llm_with_tools
+
+    complete_tools = dict(TOOLS_BY_NAME)
+    complete_tools.update(tools_by_name)
+    bound = bind_tools(list(complete_tools.values()))
+    return llm_with_tools if bound is None else bound
+
+
+def _bounded_step_messages(messages: list[BaseMessage]) -> list[BaseMessage]:
+    return messages[-MAX_MESSAGE_HISTORY:]
+
+
+def _tool_output_labels(result: ReactStepResult) -> list[str]:
+    call_names: dict[str, str] = {}
+    for message in result.messages:
+        for call in getattr(message, "tool_calls", []):
+            if call.get("id"):
+                call_names[str(call["id"])] = str(call["name"])
+
+    labels: list[str] = []
+    for message in result.messages:
+        if getattr(message, "type", "") != "tool":
+            continue
+        tool_name = call_names.get(str(getattr(message, "tool_call_id", "")))
+        prefix = f"{tool_name}: " if tool_name else ""
+        labels.append(f"{prefix}{message.content}")
+    return labels
+
+
+def _step_prompt(
+    *,
+    step_idx: int,
+    plan: list[str],
+    results: list[str],
+) -> str:
+    results_context = _format_results_context(results)
+    return (
+        f"Поточний крок ({step_idx + 1}/{len(plan)}) Plan-and-Execute: "
+        f"{plan[step_idx]}\n"
+        f"Останні результати виконання:\n{results_context}\n"
+        "Виконай цей крок. Якщо потрібен інструмент — виклич відповідний "
+        "tool із точними параметрами, а після отримання результатів сформулюй "
+        "короткий висновок."
+    )
+
+
+def _result_detail(result: ReactStepResult) -> str:
+    outputs = _tool_output_labels(result)
+    if outputs:
+        return " | ".join(outputs)
+    for message in reversed(result.messages):
+        if getattr(message, "type", "") == "ai" and getattr(message, "content", ""):
+            return str(message.content)
+    return result.stop_reason
+
+
+def make_executor_node(
+    llm_with_tools: Any,
+    tools_by_name: dict[str, BaseTool],
+    *,
+    react_config: RunConfig | None = None,
+):
+    executor_model = _bind_executor_tools(llm_with_tools, tools_by_name)
+    safe_tools = [
+        tool for name, tool in tools_by_name.items() if name not in RISKY_TOOLS
+    ]
+    config = react_config or RunConfig()
+
     def executor_node(state: PlanExecuteState) -> dict[str, Any]:
-        """Виконує поточний крок плану за допомогою LLM та інструментів."""
+        """Виконує поточний крок плану через вкладений guarded ReAct loop."""
         step_idx = state.get("current_step", 0)
         plan = state.get("plan", [])
         results = state.get("results", [])
 
         if step_idx >= len(plan):
-            return {"completed": True}
+            return {
+                "completed": True,
+                "step_messages": [],
+                "step_tool_outputs": [],
+                "pending_risk": None,
+                "step_last_call_signature": None,
+                "step_repeat_count": 0,
+            }
 
-        current_step_text = plan[step_idx]
-        results_context = _format_results_context(results)
-
-        prompt = (
-            f"Ти виконавець кроку у Plan-and-Execute агенті.\n"
-            f"Поточний крок ({step_idx + 1}/{len(plan)}): {current_step_text}\n"
-            f"Останні результати виконання:\n{results_context}\n"
-            "Виконай цей крок. Якщо потрібен інструмент — виклич відповідний tool із точними параметрами."
+        initial_messages = state.get("step_messages") or build_finance_messages(
+            _step_prompt(step_idx=step_idx, plan=plan, results=results)
         )
+        react_result = run_react_step(
+            executor_model,
+            _bounded_step_messages(initial_messages),
+            safe_tools,
+            config,
+            risky_tools=frozenset(RISKY_TOOLS),
+            last_call_signature=state.get("step_last_call_signature"),
+            repeat_count=state.get("step_repeat_count", 0),
+        )
+        step_messages = _bounded_step_messages(react_result.messages)
+        step_outputs = _tool_output_labels(react_result)
+        detail = _result_detail(react_result)
+        step_text = plan[step_idx]
 
-        response = llm_with_tools.invoke(prompt)
-        tool_calls = getattr(response, "tool_calls", []) or []
-
-        step_output = getattr(response, "content", "")
-        if tool_calls:
-            tool_outputs: list[str] = []
-            for tc in tool_calls:
-                tool_name = tc.get("name")
-                tool_args = tc.get("args", {})
-
-                # ── HITL Interrupt для ризикових інструментів ──
-                if tool_name in RISKY_TOOLS:
-                    approval = interrupt(
-                        {
-                            "action": tool_name,
-                            "args": tool_args,
-                            "message": (
-                                f"УВАГА: Спроба виконання ризикової операції '{tool_name}'.\n"
-                                f"Параметри: {tool_args}\n"
-                                "Потрібне підтвердження оператора (approve/reject)."
-                            ),
-                        }
+        if react_result.status == "pending_risk":
+            risk = react_result.pending_risk or {}
+            call_id = risk.get("call_id", risk.get("id"))
+            return {
+                "current_step": step_idx,
+                "completed": False,
+                "step_messages": step_messages,
+                "step_tool_outputs": step_outputs,
+                "pending_risk": {
+                    "name": str(risk["name"]),
+                    "args": dict(risk.get("args", {})),
+                    "call_id": str(call_id) if call_id is not None else None,
+                },
+                "step_last_call_signature": react_result.last_call_signature,
+                "step_repeat_count": react_result.repeat_count,
+                "messages": [
+                    AIMessage(
+                        content=(
+                            f"Крок {step_idx + 1} очікує ризикової дії: "
+                            f"{risk}"
+                        )
                     )
-                    decision = normalize_hitl_decision(approval)
-                    tool_fn = tools_by_name.get(tool_name)
-                    if tool_fn is None:
-                        raise KeyError(f"Ризиковий tool '{tool_name}' не зареєстрований")
+                ],
+            }
 
-                    if decision.decision == "reject":
-                        reason = decision.reason or "Відхилено оператором"
-                        tool_outputs.append(
-                            f"{tool_name} [decision=reject, args={tool_args}]: "
-                            f"Дію ВІДХИЛЕНО: {reason}"
-                        )
-                    else:
-                        effective_args = tool_args
-                        if decision.decision == "edit":
-                            effective_args = validate_tool_args(
-                                tool_fn, decision.args or {}
-                            )
-                        exec_res = tool_fn.invoke(effective_args)
-                        tool_outputs.append(
-                            f"{tool_name} [decision={decision.decision}, "
-                            f"args={effective_args}]: {exec_res}"
-                        )
-                else:
-                    tool_fn = tools_by_name.get(tool_name)
-                    if tool_fn:
-                        exec_res = tool_fn.invoke(tool_args)
-                        tool_outputs.append(f"{tool_name}: {exec_res}")
-                    else:
-                        tool_outputs.append(f"Невідомий інструмент: {tool_name}")
+        if react_result.status == "completed":
+            result_text = f"Крок {step_idx + 1} ({step_text}): {detail}"
+            return {
+                "current_step": step_idx + 1,
+                "results": [*results, result_text],
+                "messages": [
+                    AIMessage(content=f"Виконано крок {step_idx + 1}: {detail}")
+                ],
+                "step_messages": [],
+                "step_tool_outputs": [],
+                "pending_risk": None,
+                "step_last_call_signature": None,
+                "step_repeat_count": 0,
+            }
 
-            step_output = " | ".join(tool_outputs)
-
-        new_results = [*results, f"Крок {step_idx + 1} ({current_step_text}): {step_output}"]
+        failure_text = (
+            f"Крок {step_idx + 1} ({step_text}): "
+            f"status={react_result.status}; stop_reason={react_result.stop_reason}; "
+            f"{detail}"
+        )
         return {
-            "current_step": step_idx + 1,
-            "results": new_results,
-            "messages": [AIMessage(content=f"Виконано крок {step_idx + 1}: {step_output}")],
+            "current_step": step_idx,
+            "completed": False,
+            "results": [*results, failure_text],
+            "messages": [
+                AIMessage(
+                    content=(
+                        f"Крок {step_idx + 1} не завершено "
+                        f"(status={react_result.status}): {detail}"
+                    )
+                )
+            ],
+            "step_messages": step_messages,
+            "step_tool_outputs": step_outputs,
+            "pending_risk": None,
+            "step_last_call_signature": react_result.last_call_signature,
+            "step_repeat_count": react_result.repeat_count,
         }
 
     return executor_node
+
+
+def _tool_result_content(value: Any) -> str:
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def make_risky_action_node(tools_by_name: dict[str, BaseTool]):
+    def risky_action_node(state: PlanExecuteState) -> dict[str, Any]:
+        pending_risk = state.get("pending_risk")
+        if pending_risk is None:
+            return {}
+
+        decision = normalize_hitl_decision(interrupt(pending_risk))
+        tool_name = str(pending_risk["name"])
+        tool = tools_by_name[tool_name]
+        call_id = pending_risk.get("call_id", pending_risk.get("id"))
+
+        if decision.decision == "reject":
+            content = (
+                f"decision=reject; ВІДХИЛЕНО: "
+                f"{decision.reason or 'оператор відхилив ризикову дію'}"
+            )
+        else:
+            args = (
+                pending_risk.get("args", {})
+                if decision.decision == "approve"
+                else decision.args
+            )
+            validated_args = validate_tool_args(tool, args or {})
+            output = tool.invoke(validated_args)
+            content = (
+                f"decision={decision.decision}; "
+                f"args={_tool_result_content(validated_args)}; "
+                f"result={_tool_result_content(output)}"
+            )
+
+        step_messages = [
+            *state.get("step_messages", []),
+            ToolMessage(
+                content=content,
+                tool_call_id=str(call_id or "unknown"),
+            ),
+        ]
+        return {
+            "pending_risk": None,
+            "step_messages": _bounded_step_messages(step_messages),
+            "step_tool_outputs": [
+                *state.get("step_tool_outputs", []),
+                content,
+            ],
+        }
+
+    return risky_action_node
 
 
 def make_replanner_node(replanner_llm: Any):
@@ -303,6 +479,19 @@ def make_replanner_node(replanner_llm: Any):
         step_idx = state.get("current_step", 0)
         results = state.get("results", [])
         results_context = _format_results_context(results)
+
+        if state.get("pending_risk") is not None:
+            return {
+                "completed": False,
+                "messages": [
+                    AIMessage(
+                        content=(
+                            "Виконання призупинено: очікується окрема обробка "
+                            "ризикової дії."
+                        )
+                    )
+                ],
+            }
 
         if step_idx >= len(plan):
             return {
@@ -340,21 +529,29 @@ def make_replanner_node(replanner_llm: Any):
                 if isinstance(decision, ReplanDecision)
                 else decision.get("updated_steps")
             )
-            if updated_steps:
-                if step_idx + len(updated_steps) > MAX_PLAN_STEPS:
-                    raise ValueError(
-                        "Оновлений план не може містити більше "
-                        f"{MAX_PLAN_STEPS} кроків"
+            if not updated_steps:
+                raise ValueError(
+                    "Для action='replan' потрібно передати непорожній updated_steps"
+                )
+            if step_idx + len(updated_steps) > MAX_PLAN_STEPS:
+                raise ValueError(
+                    "Оновлений план не може містити більше "
+                    f"{MAX_PLAN_STEPS} кроків"
+                )
+            return {
+                "plan": [*plan[:step_idx], *updated_steps],
+                "step_messages": [],
+                "step_tool_outputs": [],
+                "pending_risk": None,
+                "step_last_call_signature": None,
+                "step_repeat_count": 0,
+                "messages": [
+                    AIMessage(
+                        content=f"План оновлено ({reasoning}):\n"
+                        + "\n".join(f"- {s}" for s in updated_steps)
                     )
-                return {
-                    "plan": [*plan[:step_idx], *updated_steps],
-                    "messages": [
-                        AIMessage(
-                            content=f"План оновлено ({reasoning}):\n"
-                            + "\n".join(f"- {s}" for s in updated_steps)
-                        )
-                    ],
-                }
+                ],
+            }
 
         # continue — залишаємо план і переходимо далі
         return {
@@ -383,21 +580,30 @@ def create_plan_and_execute_graph(
 
     planner = make_planner_node(planner_llm)
     executor = make_executor_node(executor_llm_with_tools, tools_map)
+    risky_action = make_risky_action_node(tools_map)
     replanner = make_replanner_node(replanner_llm)
 
     graph = StateGraph(PlanExecuteState)
 
     graph.add_node("planner", planner)
     graph.add_node("executor", executor)
+    graph.add_node("risky_action", risky_action)
     graph.add_node("replanner", replanner)
 
     graph.add_edge(START, "planner")
     graph.add_edge("planner", "executor")
-    graph.add_edge("executor", "replanner")
+    graph.add_conditional_edges(
+        "executor",
+        lambda state: "risky_action"
+        if state.get("pending_risk") is not None
+        else "replanner",
+    )
+    graph.add_edge("risky_action", "executor")
     graph.add_conditional_edges("replanner", should_end)
 
     return graph.compile(
         checkpointer=checkpointer,
+        interrupt_before=["risky_action"],
         interrupt_after=interrupt_after,
     )
 

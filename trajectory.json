@@ -1,0 +1,1625 @@
+{
+  "generated_at": "2026-12-04T11:03:49.659261+00:00",
+  "runs": [
+    {
+      "test_id": "DEMO-SIMPLE",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 2,
+      "tools_used": [
+        "query_transactions"
+      ],
+      "elapsed_ms": 3.607,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки витрачено на продукти?"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "simple-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "simple-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.486262+00:00",
+          "duration_ms": 0.171,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "simple-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "simple-1"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "simple-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.487351+00:00",
+          "duration_ms": 0.71,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки витрачено на продукти?"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "simple-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "simple-1"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "Готово."
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.487607+00:00",
+          "duration_ms": 0.089,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Скільки витрачено на продукти?"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "simple-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "simple-1"
+            },
+            {
+              "type": "ai",
+              "content": "Готово."
+            }
+          ],
+          "output": {
+            "answer": "Демонстраційний результат сформовано.",
+            "confidence": 1.0,
+            "sources": [
+              "query_transactions"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "simple-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.487966+00:00",
+          "duration_ms": 0.122,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 2,
+          "node_name": "runtime",
+          "input": {
+            "query": "Скільки витрачено на продукти?"
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.488063+00:00",
+          "duration_ms": 3.607,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    },
+    {
+      "test_id": "DEMO-MEDIUM",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 3,
+      "tools_used": [
+        "summarize_spending",
+        "check_budget_status"
+      ],
+      "elapsed_ms": 2.636,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати й перевір ліміти."
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31"
+                },
+                "id": "medium-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "medium-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.490051+00:00",
+          "duration_ms": 0.077,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "summarize_spending",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31"
+                },
+                "id": "medium-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-1"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "medium-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.490790+00:00",
+          "duration_ms": 0.496,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати й перевір ліміти."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "medium-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-1"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "medium-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "medium-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.490999+00:00",
+          "duration_ms": 0.059,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "medium-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-2"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "medium-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.491633+00:00",
+          "duration_ms": 0.456,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати й перевір ліміти."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "medium-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "medium-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-2"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "Готово."
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.491845+00:00",
+          "duration_ms": 0.078,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Підсумуй витрати й перевір ліміти."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "summarize_spending",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31"
+                  },
+                  "id": "medium-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "medium-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "medium-2"
+            },
+            {
+              "type": "ai",
+              "content": "Готово."
+            }
+          ],
+          "output": {
+            "answer": "Демонстраційний результат сформовано.",
+            "confidence": 1.0,
+            "sources": [
+              "summarize_spending",
+              "check_budget_status"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "summarize_spending",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31"
+              },
+              "id": "medium-1",
+              "type": "tool_call"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "medium-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.492149+00:00",
+          "duration_ms": 0.095,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 3,
+          "node_name": "runtime",
+          "input": {
+            "query": "Підсумуй витрати й перевір ліміти."
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.492242+00:00",
+          "duration_ms": 2.636,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    },
+    {
+      "test_id": "DEMO-COMPLEX",
+      "status": "completed",
+      "stop_reason": "completed",
+      "step_count": 3,
+      "tools_used": [
+        "search_knowledge",
+        "check_budget_status"
+      ],
+      "elapsed_ms": 155.096,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Поясни правило 50/30/20 і перевір бюджет."
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_knowledge",
+                "args": {
+                  "query": "правило бюджетування 50/30/20"
+                },
+                "id": "complex-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "search_knowledge",
+              "args": {
+                "query": "правило бюджетування 50/30/20"
+              },
+              "id": "complex-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.494782+00:00",
+          "duration_ms": 0.144,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "search_knowledge",
+                "args": {
+                  "query": "правило бюджетування 50/30/20"
+                },
+                "id": "complex-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"documents\": [\n      \"Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\",\n      \"Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\",\n      \"Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних).\"\n    ]\n  }\n}",
+              "tool_call_id": "complex-1"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "search_knowledge",
+              "args": {
+                "query": "правило бюджетування 50/30/20"
+              },
+              "id": "complex-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.647070+00:00",
+          "duration_ms": 152.013,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Поясни правило 50/30/20 і перевір бюджет."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "search_knowledge",
+                  "args": {
+                    "query": "правило бюджетування 50/30/20"
+                  },
+                  "id": "complex-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"documents\": [\n      \"Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\",\n      \"Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\",\n      \"Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних).\"\n    ]\n  }\n}",
+              "tool_call_id": "complex-1"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "complex-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "complex-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.647491+00:00",
+          "duration_ms": 0.093,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "check_budget_status",
+                "args": {
+                  "month": "2026-10"
+                },
+                "id": "complex-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "complex-2"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "complex-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.648366+00:00",
+          "duration_ms": 0.647,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Поясни правило 50/30/20 і перевір бюджет."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "search_knowledge",
+                  "args": {
+                    "query": "правило бюджетування 50/30/20"
+                  },
+                  "id": "complex-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"documents\": [\n      \"Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\",\n      \"Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\",\n      \"Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних).\"\n    ]\n  }\n}",
+              "tool_call_id": "complex-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "complex-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "complex-2"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "Готово."
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.648659+00:00",
+          "duration_ms": 0.089,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Поясни правило 50/30/20 і перевір бюджет."
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "search_knowledge",
+                  "args": {
+                    "query": "правило бюджетування 50/30/20"
+                  },
+                  "id": "complex-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"documents\": [\n      \"Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\",\n      \"Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\",\n      \"Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних).\"\n    ]\n  }\n}",
+              "tool_call_id": "complex-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "check_budget_status",
+                  "args": {
+                    "month": "2026-10"
+                  },
+                  "id": "complex-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "complex-2"
+            },
+            {
+              "type": "ai",
+              "content": "Готово."
+            }
+          ],
+          "output": {
+            "answer": "Демонстраційний результат сформовано.",
+            "confidence": 1.0,
+            "sources": [
+              "search_knowledge",
+              "check_budget_status"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "search_knowledge",
+              "args": {
+                "query": "правило бюджетування 50/30/20"
+              },
+              "id": "complex-1",
+              "type": "tool_call"
+            },
+            {
+              "name": "check_budget_status",
+              "args": {
+                "month": "2026-10"
+              },
+              "id": "complex-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.649037+00:00",
+          "duration_ms": 0.111,
+          "status": "completed",
+          "stop_reason": "completed"
+        },
+        {
+          "step_number": 3,
+          "node_name": "runtime",
+          "input": {
+            "query": "Поясни правило 50/30/20 і перевір бюджет."
+          },
+          "output": {
+            "status": "completed",
+            "stop_reason": "completed"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.649139+00:00",
+          "duration_ms": 155.096,
+          "status": "completed",
+          "stop_reason": "completed"
+        }
+      ]
+    },
+    {
+      "test_id": "GUARD-MAX-STEPS",
+      "status": "max_steps_reached",
+      "stop_reason": "max_steps_reached",
+      "step_count": 1,
+      "tools_used": [
+        "query_transactions"
+      ],
+      "elapsed_ms": 0.788,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація max_steps"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "max-steps",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "max-steps",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.651358+00:00",
+          "duration_ms": 0.093,
+          "status": "max_steps_reached",
+          "stop_reason": "max_steps_reached"
+        },
+        {
+          "step_number": 1,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація max_steps"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "max-steps",
+                  "type": "tool_call"
+                }
+              ]
+            }
+          ],
+          "output": {
+            "answer": "Частковий результат. Причина: max_steps_reached.",
+            "confidence": 0.5,
+            "sources": [
+              "guard:max_steps_reached",
+              "query_transactions"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "max-steps",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.651589+00:00",
+          "duration_ms": 0.018,
+          "status": "max_steps_reached",
+          "stop_reason": "max_steps_reached"
+        },
+        {
+          "step_number": 1,
+          "node_name": "runtime",
+          "input": {
+            "query": "Демонстрація max_steps"
+          },
+          "output": {
+            "status": "max_steps_reached",
+            "stop_reason": "max_steps_reached"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.651675+00:00",
+          "duration_ms": 0.788,
+          "status": "max_steps_reached",
+          "stop_reason": "max_steps_reached"
+        }
+      ]
+    },
+    {
+      "test_id": "GUARD-TIMEOUT",
+      "status": "timeout_reached",
+      "stop_reason": "timeout_reached",
+      "step_count": 1,
+      "tools_used": [],
+      "elapsed_ms": 121000.0,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація timeout"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "Запізніла відповідь."
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.654114+00:00",
+          "duration_ms": 0.119,
+          "status": "timeout_reached",
+          "stop_reason": "timeout_reached"
+        },
+        {
+          "step_number": 1,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація timeout"
+            },
+            {
+              "type": "ai",
+              "content": "Запізніла відповідь."
+            }
+          ],
+          "output": {
+            "answer": "Частковий результат. Причина: timeout_reached.",
+            "confidence": 0.5,
+            "sources": [
+              "guard:timeout_reached"
+            ]
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.654336+00:00",
+          "duration_ms": 0.021,
+          "status": "timeout_reached",
+          "stop_reason": "timeout_reached"
+        },
+        {
+          "step_number": 1,
+          "node_name": "runtime",
+          "input": {
+            "query": "Демонстрація timeout"
+          },
+          "output": {
+            "status": "timeout_reached",
+            "stop_reason": "timeout_reached"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.654422+00:00",
+          "duration_ms": 121000.0,
+          "status": "timeout_reached",
+          "stop_reason": "timeout_reached"
+        }
+      ]
+    },
+    {
+      "test_id": "GUARD-LOOP",
+      "status": "loop_detected",
+      "stop_reason": "loop_detected",
+      "step_count": 3,
+      "tools_used": [
+        "query_transactions"
+      ],
+      "elapsed_ms": 3.141,
+      "trajectory": [
+        {
+          "step_number": 1,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація loop detection"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.656529+00:00",
+          "duration_ms": 0.118,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 1,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-1",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-1"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-1",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.657482+00:00",
+          "duration_ms": 0.725,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація loop detection"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-1"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.657725+00:00",
+          "duration_ms": 0.082,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 2,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-2",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-2"
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-2",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.658359+00:00",
+          "duration_ms": 0.431,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація loop detection"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-2"
+            }
+          ],
+          "output": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-3",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-3",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.658609+00:00",
+          "duration_ms": 0.091,
+          "status": "running",
+          "stop_reason": null
+        },
+        {
+          "step_number": 3,
+          "node_name": "tools",
+          "input": {
+            "type": "ai",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "query_transactions",
+                "args": {
+                  "start_date": "2026-10-01",
+                  "end_date": "2026-10-31",
+                  "category": "Продукти"
+                },
+                "id": "loop-3",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "output": [],
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-3",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.658798+00:00",
+          "duration_ms": 0.009,
+          "status": "loop_detected",
+          "stop_reason": "loop_detected"
+        },
+        {
+          "step_number": 3,
+          "node_name": "agent",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація loop detection"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-2"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-3",
+                  "type": "tool_call"
+                }
+              ]
+            }
+          ],
+          "output": {
+            "status": "skipped"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.658925+00:00",
+          "duration_ms": 0.008,
+          "status": "loop_detected",
+          "stop_reason": "loop_detected"
+        },
+        {
+          "step_number": 3,
+          "node_name": "formatter",
+          "input": [
+            {
+              "type": "human",
+              "content": "Демонстрація loop detection"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-1",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-1"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-2",
+                  "type": "tool_call"
+                }
+              ]
+            },
+            {
+              "type": "tool",
+              "content": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"count\": 3,\n    \"total\": 3800.0,\n    \"transactions\": [\n      {\n        \"id\": \"tx-001\",\n        \"date\": \"2026-10-01\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1200.0\n      },\n      {\n        \"id\": \"tx-004\",\n        \"date\": \"2026-10-12\",\n        \"category\": \"Продукти\",\n        \"description\": \"Ринок\",\n        \"amount\": 1500.0\n      },\n      {\n        \"id\": \"tx-008\",\n        \"date\": \"2026-10-28\",\n        \"category\": \"Продукти\",\n        \"description\": \"Супермаркет\",\n        \"amount\": 1100.0\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+              "tool_call_id": "loop-2"
+            },
+            {
+              "type": "ai",
+              "content": "",
+              "tool_calls": [
+                {
+                  "name": "query_transactions",
+                  "args": {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти"
+                  },
+                  "id": "loop-3",
+                  "type": "tool_call"
+                }
+              ]
+            }
+          ],
+          "output": {
+            "answer": "Частковий результат. Причина: loop_detected.",
+            "confidence": 0.5,
+            "sources": [
+              "guard:loop_detected",
+              "query_transactions"
+            ]
+          },
+          "tool_calls": [
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-1",
+              "type": "tool_call"
+            },
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-2",
+              "type": "tool_call"
+            },
+            {
+              "name": "query_transactions",
+              "args": {
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
+                "category": "Продукти"
+              },
+              "id": "loop-3",
+              "type": "tool_call"
+            }
+          ],
+          "timestamp": "2026-12-04T11:03:49.659138+00:00",
+          "duration_ms": 0.039,
+          "status": "loop_detected",
+          "stop_reason": "loop_detected"
+        },
+        {
+          "step_number": 3,
+          "node_name": "runtime",
+          "input": {
+            "query": "Демонстрація loop detection"
+          },
+          "output": {
+            "status": "loop_detected",
+            "stop_reason": "loop_detected"
+          },
+          "tool_calls": [],
+          "timestamp": "2026-12-04T11:03:49.659234+00:00",
+          "duration_ms": 3.141,
+          "status": "loop_detected",
+          "stop_reason": "loop_detected"
+        }
+      ]
+    }
+  ]
+}

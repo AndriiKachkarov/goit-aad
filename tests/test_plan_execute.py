@@ -3,8 +3,10 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import ValidationError
 
+from agent import REACT_TOOLS
 from knowledge import init_knowledge_base, search_knowledge
 from plan_execute import (
+    ALL_AGENT_TOOLS,
     MAX_PROMPT_CONTEXT_CHARS,
     MAX_PROMPT_CONTEXT_RESULTS,
     Plan,
@@ -15,6 +17,20 @@ from plan_execute import (
     should_end,
 )
 from tools import check_budget_status
+
+
+def prompt_text(prompt):
+    if isinstance(prompt, str):
+        return prompt
+    return "\n".join(str(getattr(message, "content", message)) for message in prompt)
+
+
+def test_plan_execute_and_react_use_distinct_tool_registries():
+    plan_tools = {tool.name for tool in ALL_AGENT_TOOLS}
+    react_tools = {tool.name for tool in REACT_TOOLS}
+
+    assert {"search_knowledge", "transfer_to_savings"} <= plan_tools
+    assert "transfer_to_savings" not in react_tools
 
 
 def test_plan_pydantic_model():
@@ -52,6 +68,11 @@ def test_replan_decision_pydantic_model():
     assert d3.action == "finish"
 
 
+def test_replan_action_requires_updated_steps():
+    with pytest.raises(ValidationError, match="updated_steps"):
+        ReplanDecision(action="replan", reasoning="Потрібно змінити план")
+
+
 def test_should_end_condition():
     assert should_end({"completed": True}) == "__end__"
     assert should_end({"completed": False}) == "executor"
@@ -74,6 +95,7 @@ class RecordingExecutor:
         self.steps = []
 
     def invoke(self, prompt):
+        prompt = prompt_text(prompt)
         self.events.append(("executor", prompt))
         marker = "Поточний крок ("
         start = prompt.index(marker) + len(marker)
@@ -267,7 +289,7 @@ def test_executor_and_replanner_use_bounded_result_context():
             self.response = response
 
         def invoke(self, prompt):
-            self.prompt = prompt
+            self.prompt = prompt_text(prompt)
             return self.response
 
     results = [
@@ -300,7 +322,13 @@ class AgenticSelectionExecutor:
         self.tool_calls = []
 
     def invoke(self, prompt):
-        if "Поточний крок (1/2)" in prompt:
+        has_tool_result = not isinstance(prompt, str) and any(
+            getattr(message, "type", "") == "tool" for message in prompt
+        )
+        prompt = prompt_text(prompt)
+        if has_tool_result:
+            return AIMessage(content="Готово")
+        if not self.tool_calls:
             tool_name = "search_knowledge"
             args = {
                 "query": "Поясни правило бюджетування 50/30/20",
