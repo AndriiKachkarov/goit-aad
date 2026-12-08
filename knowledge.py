@@ -4,7 +4,9 @@ from pathlib import Path
 
 import chromadb
 from langchain_core.tools import tool
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from tools import tool_success
 
 DEFAULT_CHROMA_PATH = Path(__file__).resolve().parent / "chroma_db"
 COLLECTION_NAME = "personal_finance_knowledge"
@@ -108,6 +110,14 @@ class SearchKnowledgeInput(BaseModel):
         description="Пошуковий запит для бази знань щодо правил, рекомендацій або нормативів бюджету."
     )
 
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("query не може бути порожнім")
+        return value
+
 
 @tool(args_schema=SearchKnowledgeInput)
 def search_knowledge(query: str) -> str:
@@ -121,6 +131,4 @@ def search_knowledge(query: str) -> str:
     collection = get_knowledge_collection()
     results = collection.query(query_texts=[query], n_results=3)
     documents = results.get("documents", [[]])[0]
-    if not documents:
-        return "У базі знань не знайдено інформації за цим запитом."
-    return "\n---\n".join(documents)
+    return tool_success({"documents": documents})

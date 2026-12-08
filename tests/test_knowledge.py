@@ -1,3 +1,5 @@
+import json
+
 import chromadb
 import pytest
 
@@ -38,9 +40,10 @@ def test_search_knowledge_returns_relevant_document_in_top_three(
         client=chromadb.PersistentClient(path=str(tmp_path))
     )
 
-    result = search_knowledge.invoke({"query": query})
-    documents = result.split("\n---\n")
+    result = json.loads(search_knowledge.invoke({"query": query}))
+    documents = result["data"]["documents"]
 
     assert collection.count() == len(KNOWLEDGE_DOCUMENTS)
+    assert result["status"] == "success"
     assert len(documents) == 3
     assert any(expected_marker in document for document in documents)

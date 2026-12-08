@@ -3,11 +3,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 
+from agent import AgentAnswer, build_graph, run_query
 from knowledge import init_knowledge_base
+from logger import write_test_results, write_trajectory
 from plan_execute import (
     DEFAULT_DB_PATH,
     Plan,
@@ -16,6 +19,7 @@ from plan_execute import (
     get_sqlite_saver,
 )
 from provider import build_gemini_plan_execute_models, load_provider_config
+from safety import RunConfig
 
 
 class MockPlanner:
@@ -31,19 +35,34 @@ class DemoScenarioExecutor:
 
     def __init__(self, responses: list[AIMessage]):
         self.responses = responses
+        self._step_invocations: dict[int, int] = {}
 
-    def invoke(self, prompt: str) -> AIMessage:
-        step_match = re.search(r"Поточний крок \((\d+)/", prompt)
+    def invoke(self, prompt: object) -> AIMessage:
+        prompt_text = (
+            prompt
+            if isinstance(prompt, str)
+            else "\n".join(
+                str(getattr(message, "content", message))
+                for message in prompt  # type: ignore[union-attr]
+            )
+        )
+        step_match = re.search(r"Поточний крок \((\d+)/", prompt_text)
         if step_match is None:
             raise ValueError("DemoScenarioExecutor не знайшов номер поточного кроку")
 
         step_number = int(step_match.group(1))
         try:
-            return self.responses[step_number - 1]
+            response = self.responses[step_number - 1]
         except IndexError as error:
             raise ValueError(
                 f"Для кроку {step_number} не підготовлено fallback-відповідь"
             ) from error
+
+        invocation = self._step_invocations.get(step_number, 0)
+        self._step_invocations[step_number] = invocation + 1
+        if invocation and response.tool_calls:
+            return AIMessage(content=f"Крок {step_number} завершено.")
+        return response
 
 
 class DemoReplanner:
@@ -72,18 +91,213 @@ def _demo_tool_response(
     return message
 
 
+def _demo_multi_tool_response(
+    calls: list[tuple[str, dict[str, Any], str]],
+) -> AIMessage:
+    message = AIMessage(content="")
+    message.tool_calls = [
+        {"name": name, "args": args, "id": call_id}
+        for name, args, call_id in calls
+    ]
+    return message
+
+
 def print_banner(title: str):
     print("\n" + "=" * 70)
     print(f" {title} ")
     print("=" * 70)
 
 
-def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True):
+def _guard_tool_call(call_id: str) -> dict[str, Any]:
+    return {
+        "name": "query_transactions",
+        "args": {
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-31",
+            "category": "Продукти",
+        },
+        "id": call_id,
+        "type": "tool_call",
+    }
+
+
+class _DemoReactAgent:
+    def __init__(self, responses: list[AIMessage]):
+        self.responses = responses
+        self.index = 0
+
+    def invoke(self, _messages: object) -> AIMessage:
+        response = self.responses[self.index]
+        self.index += 1
+        return response
+
+
+class _AdvancingClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        return self.value
+
+
+class _TimeoutAgent:
+    def __init__(self, clock: _AdvancingClock) -> None:
+        self.clock = clock
+
+    def invoke(self, _messages: object) -> AIMessage:
+        self.clock.value = 121.0
+        return AIMessage(content="Запізніла відповідь.")
+
+
+class _RepeatingToolAgent:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def invoke(self, _messages: object) -> AIMessage:
+        self.calls += 1
+        return AIMessage(
+            content="",
+            tool_calls=[_guard_tool_call(f"loop-{self.calls}")],
+        )
+
+
+def _demo_finalizer(_payload: dict[str, object]) -> AgentAnswer:
+    return AgentAnswer(
+        answer="Демонстраційний результат сформовано.",
+        confidence=1.0,
+        sources=[],
+    )
+
+
+def _react_demo_result(
+    responses: list[AIMessage],
+    query: str,
+    test_id: str,
+    config: RunConfig | None = None,
+) -> dict[str, Any]:
+    return run_query(
+        build_graph(_DemoReactAgent(responses), _demo_finalizer),
+        query,
+        config or RunConfig(),
+        test_id,
+    )
+
+
+def _guard_demonstration_runs() -> list[dict[str, Any]]:
+    max_steps_result = run_query(
+        build_graph(_DemoReactAgent([AIMessage(
+            content="",
+            tool_calls=[_guard_tool_call("max-steps")],
+        )]), Mock()),
+        "Демонстрація max_steps",
+        RunConfig(max_steps=1),
+        "GUARD-MAX-STEPS",
+    )
+
+    timeout_clock = _AdvancingClock()
+    timeout_result = run_query(
+        build_graph(_TimeoutAgent(timeout_clock), Mock(), clock=timeout_clock),
+        "Демонстрація timeout",
+        RunConfig(timeout_seconds=120.0),
+        "GUARD-TIMEOUT",
+        clock=timeout_clock,
+    )
+
+    loop_result = run_query(
+        build_graph(_RepeatingToolAgent(), Mock()),
+        "Демонстрація loop detection",
+        RunConfig(),
+        "GUARD-LOOP",
+    )
+    return [max_steps_result, timeout_result, loop_result]
+
+
+def run_react_demonstrations(
+    trajectory_path: Path | str = "trajectory.json",
+    results_path: Path | str = "test_results.json",
+) -> list[dict[str, Any]]:
+    simple = _react_demo_result(
+        [
+            _demo_tool_response(
+                "",
+                "query_transactions",
+                {
+                    "start_date": "2026-10-01",
+                    "end_date": "2026-10-31",
+                    "category": "Продукти",
+                },
+                "simple-1",
+            ),
+            AIMessage(content="Готово."),
+        ],
+        "Скільки витрачено на продукти?",
+        "DEMO-SIMPLE",
+    )
+    medium = _react_demo_result(
+        [
+            _demo_tool_response(
+                "",
+                "summarize_spending",
+                {"start_date": "2026-10-01", "end_date": "2026-10-31"},
+                "medium-1",
+            ),
+            _demo_tool_response(
+                "",
+                "check_budget_status",
+                {"month": "2026-10"},
+                "medium-2",
+            ),
+            AIMessage(content="Готово."),
+        ],
+        "Підсумуй витрати й перевір ліміти.",
+        "DEMO-MEDIUM",
+    )
+    complex_result = _react_demo_result(
+        [
+            _demo_tool_response(
+                "",
+                "search_knowledge",
+                {"query": "правило бюджетування 50/30/20"},
+                "complex-1",
+            ),
+            _demo_tool_response(
+                "",
+                "check_budget_status",
+                {"month": "2026-10"},
+                "complex-2",
+            ),
+            AIMessage(content="Готово."),
+        ],
+        "Поясни правило 50/30/20 і перевір бюджет.",
+        "DEMO-COMPLEX",
+    )
+    runs = [simple, medium, complex_result, *_guard_demonstration_runs()]
+    write_trajectory(runs, Path(trajectory_path))
+    write_test_results(
+        {
+            "provider": "offline",
+            "model": "deterministic-demo",
+            "summary": {"runs": len(runs)},
+            "runs": runs,
+        },
+        Path(results_path),
+    )
+    return runs
+
+
+def run_demonstrations(
+    db_path: str = DEFAULT_DB_PATH,
+    use_live_llm: bool = False,
+    trajectory_path: Path | str = "trajectory.json",
+    results_path: Path | str = "test_results.json",
+    knowledge_path: Path | str | None = None,
+):
+    run_react_demonstrations(trajectory_path, results_path)
     print_banner("ДОМАШНЄ ЗАВДАННЯ №2: Plan-and-Execute з Memory, RAG та HITL")
 
     # 0. Ініціалізація бази знань ChromaDB
     print("[0/5] Ініціалізація доменної бази знань ChromaDB (≥8 документів)...")
-    kb = init_knowledge_base()
+    kb = init_knowledge_base(knowledge_path)
     print(f"-> База знань активна. Завантажено документів: {kb.count()}")
 
     provider_cfg = load_provider_config() if use_live_llm else None
@@ -105,30 +319,38 @@ def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True
         print("-> Режим: DEMO (Mocked LLM, ключ GEMINI_API_KEY не знайдено)")
         planner_llm = MockPlanner(
             [
-                "1. Отримати довідкові правила бюджету 50/30/20 через search_knowledge",
-                "2. Перевірити перевищення лімітів за жовтень 2026 через check_budget_status",
+                "1. Отримати правила бюджету 50/30/20 і перевірити ліміти за жовтень 2026",
+                "2. Повторно перевірити перевищення лімітів за жовтень 2026",
                 "3. Підсумувати витрати за жовтень через summarize_spending",
             ]
         )
         executor_llm = DemoScenarioExecutor(
             [
-                _demo_tool_response(
-                    "Шукаю правила 50/30/20",
-                    "search_knowledge",
-                    {"query": "правило 50 30 20 розподіл бюджету"},
-                    "rag-1",
+                _demo_multi_tool_response(
+                    [
+                        (
+                            "search_knowledge",
+                            {"query": "правило 50 30 20 розподіл бюджету"},
+                            "rag-1",
+                        ),
+                        (
+                            "check_budget_status",
+                            {"month": "2026-10"},
+                            "rag-2",
+                        ),
+                    ]
                 ),
                 _demo_tool_response(
-                    "Перевіряю статус бюджету",
+                    "Повторно перевіряю статус бюджету",
                     "check_budget_status",
                     {"month": "2026-10"},
-                    "rag-2",
+                    "rag-3",
                 ),
                 _demo_tool_response(
                     "Підсумовую витрати",
                     "summarize_spending",
                     {"start_date": "2026-10-01", "end_date": "2026-10-31"},
-                    "rag-3",
+                    "rag-4",
                 ),
             ]
         )
@@ -345,9 +567,11 @@ def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True
     )
 
     state_hitl_app = hitl_approve_graph.get_state(config_hitl_app)
-    if state_hitl_app.next and state_hitl_app.tasks and state_hitl_app.tasks[0].interrupts:
-        inter = state_hitl_app.tasks[0].interrupts[0].value
-        print("\n[INTERRUPT TRIGGERED]")
+    if state_hitl_app.next == ("risky_action",) and state_hitl_app.values.get(
+        "pending_risk"
+    ):
+        inter = state_hitl_app.values["pending_risk"]
+        print("\n[INTERRUPT_BEFORE risky_action]")
         print(f"Дія: {inter.get('action')}")
         print(f"Параметри: {inter.get('args')}")
         print(f"Повідомлення: {inter.get('message')}")
@@ -407,9 +631,11 @@ def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True
     )
 
     state_hitl_rej = hitl_reject_graph.get_state(config_hitl_rej)
-    if state_hitl_rej.next and state_hitl_rej.tasks and state_hitl_rej.tasks[0].interrupts:
-        inter = state_hitl_rej.tasks[0].interrupts[0].value
-        print("\n[INTERRUPT TRIGGERED]")
+    if state_hitl_rej.next == ("risky_action",) and state_hitl_rej.values.get(
+        "pending_risk"
+    ):
+        inter = state_hitl_rej.values["pending_risk"]
+        print("\n[INTERRUPT_BEFORE risky_action]")
         print(f"Дія: {inter.get('action')}")
         print(f"Параметри: {inter.get('args')}")
 
@@ -476,9 +702,11 @@ def run_demonstrations(db_path: str = DEFAULT_DB_PATH, use_live_llm: bool = True
         config=config_hitl_edit,
     )
     state_hitl_edit = hitl_edit_graph.get_state(config_hitl_edit)
-    if state_hitl_edit.next and state_hitl_edit.tasks and state_hitl_edit.tasks[0].interrupts:
-        inter = state_hitl_edit.tasks[0].interrupts[0].value
-        print("\n[INTERRUPT TRIGGERED]")
+    if state_hitl_edit.next == ("risky_action",) and state_hitl_edit.values.get(
+        "pending_risk"
+    ):
+        inter = state_hitl_edit.values["pending_risk"]
+        print("\n[INTERRUPT_BEFORE risky_action]")
         print(f"Дія: {inter.get('action')}")
         print(f"Початкові параметри: {inter.get('args')}")
 

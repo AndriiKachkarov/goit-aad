@@ -245,8 +245,20 @@ class TransferToSavingsInput(BaseModel):
         return value
 
 
-def _json_output(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, ensure_ascii=False, indent=2)
+def tool_success(data: Any) -> str:
+    return json.dumps(
+        {"status": "success", "data": data},
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def tool_error(message: str) -> str:
+    return json.dumps(
+        {"status": "error", "error": message},
+        ensure_ascii=False,
+        indent=2,
+    )
 
 
 def _filter_transactions(
@@ -284,7 +296,7 @@ def query_transactions(
     порожній список, а не вигадані дані.
     """
     items = _filter_transactions(start_date, end_date, category)
-    return _json_output(
+    return tool_success(
         {
             "count": len(items),
             "total": round(sum(item["amount"] for item in items), 2),
@@ -316,7 +328,7 @@ def summarize_spending(
             by_category.get(item["category"], 0.0) + item["amount"],
             2,
         )
-    return _json_output(
+    return tool_success(
         {
             "period": {"start": start_date.isoformat(), "end": end_date.isoformat()},
             "count": len(items),
@@ -341,7 +353,7 @@ def compare_categories(
     """
     stats_a = _stats(_filter_transactions(start_date, end_date, category_a))
     stats_b = _stats(_filter_transactions(start_date, end_date, category_b))
-    return _json_output(
+    return tool_success(
         {
             "period": {"start": start_date.isoformat(), "end": end_date.isoformat()},
             "category_a": {"name": category_a, **stats_a},
@@ -381,7 +393,7 @@ def check_budget_status(
                 "exceeded": actual > limit,
             }
         )
-    return _json_output(
+    return tool_success(
         {
             "month": month,
             "categories": statuses,
@@ -402,9 +414,8 @@ def transfer_to_savings(
     фінансової подушки безпеки. Дія є фінансовою та вимагає підтвердження людини.
     """
     transaction_id = f"tx_sav_{int(amount * 100)}"
-    return _json_output(
+    return tool_success(
         {
-            "status": "success",
             "transaction_id": transaction_id,
             "amount": amount,
             "destination_account": destination_account,

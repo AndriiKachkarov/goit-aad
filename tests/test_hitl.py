@@ -26,6 +26,8 @@ class MockPlannerHITL:
 
 class MockExecutorWithRiskyCall:
     def invoke(self, _prompt):
+        if any(getattr(message, "type", "") == "tool" for message in _prompt):
+            return AIMessage(content="Операцію оброблено")
         msg = AIMessage(content="Викликаю переказ коштів")
         msg.tool_calls = [
             {
@@ -89,11 +91,9 @@ def test_hitl_approve_scenario(tmp_path):
         config=config,
     )
     state = graph.get_state(config)
-    assert state.next  # граф очікує відновлення (зупинений)
-    assert len(state.tasks) > 0
-    assert len(state.tasks[0].interrupts) > 0
-    interrupt_info = state.tasks[0].interrupts[0].value
-    assert interrupt_info["action"] == "transfer_to_savings"
+    assert state.next == ("risky_action",)
+    interrupt_info = state.values["pending_risk"]
+    assert interrupt_info["name"] == "transfer_to_savings"
     assert interrupt_info["args"]["amount"] == 3000.0
 
     # Resume зі схваленням (canonical HITL payload)
@@ -101,6 +101,7 @@ def test_hitl_approve_scenario(tmp_path):
         Command(resume={"decision": "approve"}),
         config=config,
     )
+    assert graph.get_state(config).config["configurable"]["thread_id"] == "thread_approve"
     assert res_after["completed"] is True
     assert any(
         "decision=approve" in r and "success" in r and "3000" in r
@@ -114,11 +115,13 @@ def test_hitl_reject_scenario(tmp_path):
     graph = make_hitl_graph(db_file, tools=[make_spy_transfer(calls)])
     config = {"configurable": {"thread_id": "thread_reject"}}
 
-    # Запуск: зупинка на interrupt
+    # Запуск: зупинка перед risky_action
     graph.invoke(
         {"messages": [HumanMessage(content="Перекажи кошти")]},
         config=config,
     )
+    state = graph.get_state(config)
+    assert state.next == ("risky_action",)
 
     # Resume з відхиленням (reject)
     res_after = graph.invoke(
@@ -130,6 +133,7 @@ def test_hitl_reject_scenario(tmp_path):
         ),
         config=config,
     )
+    assert graph.get_state(config).config["configurable"]["thread_id"] == "thread_reject"
     assert res_after["completed"] is True
     assert any("ВІДХИЛЕНО" in r for r in res_after["results"])
     assert any("Зависока сума" in r for r in res_after["results"])
@@ -146,6 +150,7 @@ def test_hitl_edit_executes_validated_changed_args(tmp_path):
         {"messages": [HumanMessage(content="Перекажи кошти з редагуванням")]},
         config=config,
     )
+    assert graph.get_state(config).next == ("risky_action",)
 
     res_after = graph.invoke(
         Command(
@@ -160,6 +165,7 @@ def test_hitl_edit_executes_validated_changed_args(tmp_path):
         ),
         config=config,
     )
+    assert graph.get_state(config).config["configurable"]["thread_id"] == "thread_edit"
 
     assert res_after["completed"] is True
     assert calls == [
@@ -187,6 +193,7 @@ def test_hitl_edit_rejects_invalid_changed_args(tmp_path):
         {"messages": [HumanMessage(content="Перекажи кошти")]},
         config=config,
     )
+    assert graph.get_state(config).next == ("risky_action",)
 
     with pytest.raises(ValueError, match="greater than 0|більше нуля"):
         graph.invoke(

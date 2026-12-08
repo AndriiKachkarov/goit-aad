@@ -1,4 +1,193 @@
-# Plan-and-Execute агент для управління персональним бюджетом (ДЗ №2)
+# Практичне завдання №1: автономна агентна система
+
+Цей репозиторій містить production-подібну автономну агентну систему
+для домену особистих фінансів. У системі є **два окремі
+оркестратори**:
+
+- **ReAct** — LangGraph-цикл `agent -> tools -> agent -> formatter`. Агент
+  обирає наступний tool після кожного результату й має `max_steps=10`,
+  загальний timeout `120` секунд та детекцію трьох однакових послідовних
+  викликів (`loop_detected`).
+- **Plan-and-Execute** — граф `planner -> executor -> replanner`, де
+  `planner` і `replanner` повертають Pydantic structured outputs `Plan` та
+  `ReplanDecision`, а executor запускає вкладений guarded ReAct-цикл. Реальна
+  схема: `planner → executor (nested ReAct) → risky_action when needed →
+  replanner`. Перед `risky_action` граф має `interrupt_before`, тому ризиковий
+  tool не виконується до рішення людини.
+
+Обидва графи використовують спільні п'ять аналітичних tools:
+`query_transactions`, `summarize_spending`, `compare_categories`,
+`check_budget_status` і `search_knowledge`. Окремо існує ризиковий
+`transfer_to_savings`, який доступний лише Plan-and-Execute через HITL і не
+додається до ReAct registry без підтвердження людини.
+
+## Архітектура та модулі
+
+| Файл | Призначення |
+|---|---|
+| [agent.py](agent.py) | ReAct StateGraph, `AgentAnswer`, runtime guards і `run_query` |
+| [safety.py](safety.py) | `RunConfig`, timeout, max-step і loop contracts |
+| [logger.py](logger.py) | безпечна JSON-серіалізація trajectory та test results |
+| [tools.py](tools.py) | фінансові tools, Pydantic v2 схеми та fixtures |
+| [knowledge.py](knowledge.py) | ChromaDB PersistentClient, 10 документів і RAG tool |
+| [plan_execute.py](plan_execute.py) | planner/executor/replanner, `SqliteSaver`, HITL routing |
+| [hitl.py](hitl.py) | запуск interrupt-сесії та `Command(resume=...)` |
+| [provider.py](provider.py) | Gemini wiring для обох графів |
+| [run_live.py](run_live.py) | offline/live демонстрації та генерація артефактів |
+
+### JSON-контракт tools
+
+Кожен успішний tool повертає JSON-рядок:
+
+```json
+{
+  "status": "success",
+  "data": {}
+}
+```
+
+Помилка має форму `{"status": "error", "error": "..."}`. Вхідні параметри
+перевіряються Pydantic v2 через `Field`, `field_validator` і, де потрібно,
+model-level validators. `transfer_to_savings` є mock-операцією: вона не
+виконує реальний банківський переказ.
+
+### Agentic RAG
+
+[knowledge.py](knowledge.py) створює локальну ChromaDB-колекцію з 10
+україномовних документів про правило 50/30/20, фінансову подушку,
+категоріальні ліміти, кешбек, кредити, підписки та заощадження. Агент сам
+обирає `search_knowledge` для довідкових запитів і не використовує його для
+підрахунку транзакцій. Локальний каталог ChromaDB не є обов'язковим для
+коміту: він відновлюється через `PersistentClient`.
+
+### Persistence і HITL
+
+Plan-and-Execute підключає файловий `SqliteSaver` до [agent_state.db](agent_state.db).
+Стан зберігається після вузлів графа, читається через `graph.get_state(config)`
+і відновлюється після restart за тим самим `thread_id`. Різні `thread_id`
+ізольовані.
+
+Виконавець використовує спільний фінансовий system prompt із [prompts.py](prompts.py):
+факти беруться з tools, відповіді українською, а ризикові дії очікують
+підтвердження людини. Перед вузлом `risky_action` компіляція графа встановлює
+`interrupt_before=["risky_action"]`; checkpoint містить назву дії та аргументи.
+Resume того самого `thread_id` підтримує:
+
+```python
+Command(resume={"decision": "approve"})
+Command(resume={"decision": "reject", "reason": "Сума завелика"})
+Command(resume={"decision": "edit", "args": {...}})
+```
+
+Approve виконує validated tool, reject не викликає tool, edit повторно
+перевіряє параметри через `TransferToSavingsInput`.
+
+## Запуск
+
+Потрібні Python 3.14+ і залежності з [requirements.txt](requirements.txt):
+
+```bash
+make install
+```
+
+Без API-ключа можна запустити детерміновану локальну демонстрацію ReAct:
+
+```bash
+make run-react
+```
+
+Вона генерує [trajectory.json](trajectory.json) і
+[test_results.json](test_results.json), включно зі сценаріями
+`max_steps_reached`, `timeout_reached` і `loop_detected`.
+
+Повна offline-демонстрація Plan-and-Execute, вкладеного ReAct executor,
+RAG, persistence/restart та HITL approve/reject/edit:
+
+```bash
+make run
+```
+
+Демонстрація приймає `db_path`, `trajectory_path`, `results_path` і
+`knowledge_path`, тому її можна спрямувати у тимчасові або налаштовані шляхи:
+
+```bash
+.venv/bin/python -c "from run_live import run_demonstrations; run_demonstrations(use_live_llm=False)"
+```
+
+Для live-демонстрації конфігурацію потрібно вказати явно:
+
+```bash
+.venv/bin/python -c "from run_live import run_demonstrations; run_demonstrations(use_live_llm=True)"
+```
+
+За наявності Gemini-конфігурації `.env` може містити:
+
+```dotenv
+GEMINI_API_KEY=...
+LLM_MODEL=...
+```
+
+або `GEMINI_MODEL` замість `LLM_MODEL`. Live-виклики є opt-in і не потрібні
+для offline acceptance.
+
+## Тести
+
+Основна offline-перевірка:
+
+```bash
+make test
+```
+
+Вона запускає offline pytest без мережі. У suite перевіряються Pydantic-схеми,
+JSON tools, ReAct cycle, max-step/timeout/loop guards, trajectory fields,
+Plan-and-Execute, ChromaDB top-3 relevance, persistence/restart, thread
+isolation та HITL approve/reject/edit.
+
+Live acceptance для Gemini:
+
+```bash
+make test-live
+```
+
+За відсутності конфігурації provider live-тести пропускаються явно. Offline
+тести не підміняють live-вибір tool: вони перевіряють deterministic Python
+contracts і сценарії runner-а.
+
+Verbose evidence із повним виводом команди:
+
+```bash
+make test-report
+```
+
+Інші точні команди submission:
+
+```bash
+make test
+make test-live
+make test-all
+make test-report
+make run-react
+make run
+```
+
+## Артефакти здачі
+
+- Python-модулі з повним кодом;
+- [trajectory.json](trajectory.json) — JSON-лог спостережуваної ReAct-траєкторії;
+- [test_results.json](test_results.json) — результати demonstration runs;
+- [agent_state.db](agent_state.db) — SQLite checkpoints;
+- [README.md](README.md) з архітектурою, запуском та обмеженнями;
+- [pytest_results.txt](pytest_results.txt) — повний verbose output `pytest -v`;
+- Python-файли submission (цей формат дозволений умовами assignment), а не
+  лише notebook або скріншоти.
+
+У trajectory не записуються API-ключі чи інші секрети. Фінансові транзакції є
+синтетичними даними з [transactions.csv](transactions.csv), а бюджетні ліміти
+зчитуються з [budget_limits.json](budget_limits.json).
+
+---
+
+# Plan-and-Execute агент для управління персональним бюджетом
 
 ## 1. Опис проєкту
 
@@ -8,7 +197,11 @@
 1. **Plan-and-Execute цикл:** попереднє структуроване планування мети, покрокове виконання та динамічне перепланування або завершення.
 2. **Persistence (SqliteSaver):** персистентне збереження стану в базі SQLite (`agent_state.db`) з можливістю відновлення перерваного сеансу за `thread_id` та ізоляцією користувацьких сесій.
 3. **Agentic RAG (ChromaDB):** векторна база знань (10 експертних документів з персональних фінансів) та інструмент `search_knowledge`, до якого агент звертається автономно.
-4. **Human-in-the-Loop (HITL):** безпечне перехоплення ризикових фінансових дій (переказ коштів `transfer_to_savings`) через `interrupt()` із підтримкою рішень людини: **approve** (підтвердити й виконати), **reject** (відхилити без виконання операції) та **edit** (змінити параметри і виконати після валідації).
+4. **Human-in-the-Loop (HITL):** безпечне перехоплення ризикових фінансових дій
+   (переказ коштів `transfer_to_savings`) через
+   `interrupt_before=["risky_action"]` із підтримкою рішень людини:
+   **approve** (підтвердити й виконати), **reject** (відхилити без виконання
+   операції) та **edit** (змінити параметри і виконати після валідації).
 
 - **Провайдер:** Google Gemini (також підтримується детермінований fallback-режим для демонстрацій без активного API-ключа).
 - **Модель:** `gemini-3.5-flash-lite`.
@@ -32,10 +225,11 @@
 
 ## 3. Реальна архітектура Plan-and-Execute
 
-Граф реалізовано у [plan_execute.py](plan_execute.py) через
-`StateGraph` із трьома прикладними вузлами. Це не ReAct-агент із циклом
-"модель - окремий `ToolNode`": виклик tool і додавання його результату до стану
-виконує сам вузол `executor`.
+Граф реалізовано у [plan_execute.py](plan_execute.py) через `StateGraph`.
+`executor` є вузлом-власником вкладеного guarded ReAct-циклу: він може
+отримати кілька tool calls, виконати безпечні tools, передати результати моделі
+та завершити поточний крок. Ризиковий виклик передається окремому
+`risky_action`, перед яким граф зупиняється через `interrupt_before`.
 
 ```text
                   START
@@ -46,14 +240,18 @@
               └─────┬─────┘
                     │
                     ▼
-              ┌───────────┐
-        ┌────►│  executor │◄────┐
-        │     └─────┬─────┘     │
-        │           │           │
-        │           ▼           │
-        │     ┌───────────┐     │
-        └─────│ replanner │─────┘
-              └─────┬─────┘
+              ┌────────────────────────┐
+        ┌────►│ executor (nested ReAct)│◄────┐
+        │     └──────────┬─────────────┘     │
+        │                │                   │
+        │                ▼                   │
+        │        ┌──────────────┐             │
+        │        │ risky_action │             │
+        │        └──────┬───────┘             │
+        │               HITL                  │
+        │                │                    │
+        │                ▼                    │
+        └────────────── replanner ────────────┘
                     │
           completed=True → END
           інакше          → executor
@@ -76,15 +274,13 @@
   `current_step=0`; `results` очищується, `completed` встановлюється в
   `False`.
 
-- **`executor`** бере `plan[current_step]` і передає LLM поточний крок разом
-  із накопиченими `results`. У live-режимі виконавець створюється через
-  `base_chat.bind_tools(ALL_AGENT_TOOLS)`, тому LLM повертає
-  `response.tool_calls`. Для кожного виклику вузол знаходить tool у
-  `TOOLS_BY_NAME`/переданому реєстрі та напряму викликає
-  `tool_fn.invoke(args)`. Результат кожного виклику додається до одного
-  текстового результату кроку, після чого `current_step` збільшується на 1.
-  Якщо LLM не повернув tool-виклик, до `results` потрапляє його текстова
-  відповідь.
+- **`executor`** бере `plan[current_step]`, додає shared finance prompt і
+  передає LLM поточний крок разом із накопиченими `results`. Вкладений
+  `run_react_step` повторює model → tool-result цикл у межах guarded runtime:
+  безпечні tools викликаються напряму, кілька викликів можуть виконуватися в
+  одному кроці, а фінальна відповідь завершує крок. Виклик
+  `transfer_to_savings` не виконується executor-ом: він записує
+  `pending_risk`, після чого маршрутизація переходить до `risky_action`.
 
 - **`replanner`** отримує початковий план, номер виконаного кроку та
   `results`, а через structured output повертає **`ReplanDecision`**:
@@ -111,10 +307,13 @@
 
 ### 3.2. Переходи та завершення
 
-Фіксовані переходи графа такі:
+Переходи графа такі:
 
 ```text
-START → planner → executor → replanner
+START → planner → executor (nested ReAct)
+                       ├─ safe tools → executor/replanner
+                       └─ pending risk → interrupt_before risky_action
+                                            → executor → replanner
 ```
 
 Після `replanner` виконується маршрутизатор `should_end`:
@@ -127,21 +326,21 @@ START → planner → executor → replanner
 
 ### 3.3. Виклик tools і HITL
 
-Безпечні tools виконуються безпосередньо в `executor` через їхній
+Безпечні tools виконуються всередині вкладеного ReAct-циклу executor-а через
 `BaseTool.invoke`; параметри надходять із `tool_calls` LLM і перевіряються
 Pydantic-схемою відповідного tool. Для `transfer_to_savings` діє окремий
 маршрут:
 
-1. до виклику tool вузол викликає `interrupt()` і зберігає назву дії та
-   початкові `args` у checkpoint;
-2. `Command(resume=...)` відновлює той самий `thread_id`;
-3. `decision="approve"` виконує початкові параметри;
-4. `decision="reject"` не викликає tool і додає причину відмови до `results`;
-5. `decision="edit"` валідовує нові `args` через `TransferToSavingsInput` і
+1. executor записує назву дії та початкові `args` у `pending_risk`;
+2. граф зупиняється перед вузлом `risky_action` через
+   `interrupt_before=["risky_action"]`;
+3. `Command(resume=...)` відновлює той самий `thread_id`;
+4. `decision="approve"` виконує початкові параметри;
+5. `decision="reject"` не викликає tool і додає причину відмови до `results`;
+6. `decision="edit"` валідовує нові `args` через `TransferToSavingsInput` і
    виконує tool лише з валідованими параметрами.
 
-У коді немає окремого вузла для tool-виконання: незнайомий tool не викликається,
-а фіксується як текстовий результат кроку.
+Незнайомий tool не викликається, а фіксується як текстовий результат кроку.
 
 ### 3.4. Формат стану графа
 
@@ -162,7 +361,7 @@ Pydantic-схемою відповідного tool. Для `transfer_to_savings
 частковими оновленнями. `results` накопичується явно в `executor`, тому кожен
 новий результат містить номер і текст планового кроку. За наявності
 `SqliteSaver` весь цей стан зберігається для переданого `thread_id`, що
-забезпечує відновлення після `interrupt()` або перезапуску процесу.
+забезпечує відновлення після `interrupt_before` або перезапуску процесу.
 
 ### 3.5. Обмеження контексту та контроль зростання стану
 
@@ -204,8 +403,10 @@ token-aware бюджет, стислий summary попередніх повід
 
 ## 5. Human-in-the-Loop (HITL)
 
-Для незворотної дії `transfer_to_savings` налаштовано перехоплення через `interrupt()`:
-1. Виконання зупиняється перед викликом функції, зберігаючи в контрольних точках деталі: суму, рахунок та призначення.
+Для незворотної дії `transfer_to_savings` налаштовано
+`interrupt_before=["risky_action"]`:
+1. Executor зупиняється перед вузлом `risky_action`, зберігаючи в checkpoint
+   деталі: суму, рахунок та призначення.
 2. Resume використовує єдиний canonical формат:
    - `Command(resume={"decision": "approve"})` - виконати початкові параметри;
    - `Command(resume={"decision": "reject", "reason": "..."})` - не викликати tool і зберегти причину;
@@ -224,7 +425,8 @@ compatibility зі збереженими thread-ами; новий код і д
 
 - Підключено файловий `SqliteSaver` до бази **`agent_state.db`**.
 - Стан зберігається після кожного вузла.
-- При перезапуску програми або продовженні після `interrupt()` стан відновлюється за переданим `thread_id`.
+- При перезапуску програми або продовженні після `interrupt_before` стан
+  відновлюється за переданим `thread_id`.
 - Різні `thread_id` мають повністю незалежні стани.
 - Для відтворення restart у демонстрації перша фаза компілюється з
   `interrupt_after=["executor"]`: після checkpoint з `completed=False` перше
@@ -252,7 +454,8 @@ compatibility зі збереженими thread-ами; новий код і д
    # або: python run_live.py
    ```
    Команда виконує:
-   - Демо 1: Plan-and-Execute та Agentic RAG (`search_knowledge` → `check_budget_status` → `summarize_spending`);
+   - Демо 1: Plan-and-Execute з nested ReAct executor та Agentic RAG
+     (`search_knowledge` + `check_budget_status` → `summarize_spending`);
    - Демо 2: Persistence та відновлення сесії за `thread_id`;
    - Демо 3: HITL Approve (схвалення переказу);
    - Демо 4: HITL Reject (відхилення переказу);
@@ -261,7 +464,8 @@ compatibility зі збереженими thread-ами; новий код і д
 
    Без API-ключа запускається детермінований fallback-режим: mock-відповіді
    прив'язані до номера поточного кроку, тому попередні результати не впливають
-   на вибір інструмента, а повторний запуск кроку після `interrupt()` є коректним.
+   на вибір інструмента, а повторний запуск кроку після
+   `interrupt_before` є коректним.
 
 4. Запустити тести:
    ```bash
@@ -309,4 +513,4 @@ compatibility зі збереженими thread-ами; новий код і д
 - [run_live.py](run_live.py) - головний виконуваний скрипт демонстрації всіх 4 завдань і трьох HITL-сценаріїв.
 - [agent_state.db](agent_state.db) - збережена база станів SQLite (артефакт `SqliteSaver`).
 - [Makefile](Makefile) - команди `install`, `run`, `test`.
-- [tests/](tests/) - модульні та інтеграційні тести компонентів ДЗ №2.
+- [tests/](tests/) - модульні та інтеграційні тести компонентів системи.

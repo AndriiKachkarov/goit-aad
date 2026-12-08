@@ -1,0 +1,120 @@
+$ PYTHONPATH="/Users/akachk/development/react_agent" .venv/bin/python -m pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/akachk/development/react_agent/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/akachk/development/react_agent
+configfile: pytest.ini
+plugins: platformdirs-4.14.8, anyio-4.16.0, langsmith-0.16.0
+collecting ... collected 93 items
+
+tests/test_agent.py::test_react_graph_runs_agent_tools_agent_formatter_cycle PASSED [  1%]
+tests/test_agent.py::test_react_registry_excludes_risky_transfer_tool PASSED [  2%]
+tests/test_agent.py::test_unknown_tool_produces_explicit_tool_error PASSED [  3%]
+tests/test_agent.py::test_invalid_tool_arguments_return_json_error_envelope PASSED [  4%]
+tests/test_agent.py::test_blocking_model_is_bounded_by_timeout PASSED    [  5%]
+tests/test_artifacts.py::test_react_demo_writes_safe_submission_artifacts PASSED [  6%]
+tests/test_artifacts.py::test_verbose_test_report_is_safe_submission_artifact PASSED [  7%]
+tests/test_hitl.py::test_hitl_approve_scenario PASSED                    [  8%]
+tests/test_hitl.py::test_hitl_reject_scenario PASSED                     [  9%]
+tests/test_hitl.py::test_hitl_edit_executes_validated_changed_args PASSED [ 10%]
+tests/test_hitl.py::test_hitl_edit_rejects_invalid_changed_args PASSED   [ 11%]
+tests/test_interrupt_before.py::test_risky_action_pauses_before_node_and_checkpoint_contains_request PASSED [ 12%]
+tests/test_interrupt_before.py::test_resume_approve_runs_once_and_completes_step PASSED [ 13%]
+tests/test_interrupt_before.py::test_resume_reject_records_reason_without_invoking_tool PASSED [ 15%]
+tests/test_interrupt_before.py::test_resume_edit_executes_only_validated_replacement_args PASSED [ 16%]
+tests/test_interrupt_before.py::test_safe_calls_before_risk_are_checkpointed_and_not_repeated PASSED [ 17%]
+tests/test_interrupt_before.py::test_repeated_risky_calls_across_resumes_reach_loop_detection PASSED [ 18%]
+tests/test_knowledge.py::test_knowledge_base_has_minimum_documents PASSED [ 19%]
+tests/test_knowledge.py::test_search_knowledge_returns_relevant_document_in_top_three[\u042f\u043a\u0435 \u043f\u0440\u0430\u0432\u0438\u043b\u043e 50/30/20 \u0440\u043e\u0437\u043f\u043e\u0434\u0456\u043b\u044f\u0454 \u0447\u0438\u0441\u0442\u0438\u0439 \u0434\u043e\u0445\u0456\u0434 \u043c\u0456\u0436 \u043f\u043e\u0442\u0440\u0435\u0431\u0430\u043c\u0438, \u0431\u0430\u0436\u0430\u043d\u043d\u044f\u043c\u0438 \u0442\u0430 \u0437\u0430\u043e\u0449\u0430\u0434\u0436\u0435\u043d\u043d\u044f\u043c\u0438?-50/30/20] PASSED [ 20%]
+tests/test_knowledge.py::test_search_knowledge_returns_relevant_document_in_top_three[\u0421\u043a\u0456\u043b\u044c\u043a\u0438 \u043c\u0456\u0441\u044f\u0446\u0456\u0432 \u043e\u0431\u043e\u0432'\u044f\u0437\u043a\u043e\u0432\u0438\u0445 \u0432\u0438\u0442\u0440\u0430\u0442 \u043c\u0430\u0454 \u043f\u043e\u043a\u0440\u0438\u0432\u0430\u0442\u0438 \u0444\u0456\u043d\u0430\u043d\u0441\u043e\u0432\u0430 \u043f\u043e\u0434\u0443\u0448\u043a\u0430 \u0431\u0435\u0437\u043f\u0435\u043a\u0438?-3 \u0434\u043e 6] PASSED [ 21%]
+tests/test_knowledge.py::test_search_knowledge_returns_relevant_document_in_top_three[\u042f\u043a\u0456 \u043f\u043e\u0434\u0430\u0442\u043a\u0438 \u0442\u0430 \u0441\u0442\u0430\u0432\u043a\u0438 \u0437\u0430\u0441\u0442\u043e\u0441\u043e\u0432\u0443\u044e\u0442\u044c\u0441\u044f \u0434\u043e \u043a\u0435\u0448\u0431\u0435\u043a\u0443 \u0432 \u0423\u043a\u0440\u0430\u0457\u043d\u0456?-\u041f\u0414\u0424\u041e 18%] PASSED [ 22%]
+tests/test_live_agent.py::test_live_react_query_uses_safe_domain_tool PASSED [ 23%]
+tests/test_live_plan_execute.py::test_live_plan_execute_with_rag PASSED  [ 24%]
+tests/test_live_plan_execute.py::test_live_hitl_interrupt_and_approve SKIPPED [ 25%]
+tests/test_logger.py::test_trajectory_event_contains_required_fields PASSED [ 26%]
+tests/test_logger.py::test_write_trajectory_round_trips_json PASSED      [ 27%]
+tests/test_logger.py::test_write_test_results_round_trips_safe_report PASSED [ 29%]
+tests/test_logger.py::test_write_trajectory_redacts_credential_like_values PASSED [ 30%]
+tests/test_nested_react_executor.py::test_executor_runs_multiple_react_tool_iterations_for_one_plan_step PASSED [ 31%]
+tests/test_nested_react_executor.py::test_executor_propagates_react_guard_status PASSED [ 32%]
+tests/test_nested_react_executor.py::test_replan_rebuilds_react_context_for_updated_step PASSED [ 33%]
+tests/test_nested_react_executor.py::test_executor_does_not_execute_risky_call PASSED [ 34%]
+tests/test_persistence.py::test_sqlite_persistence_and_thread_isolation PASSED [ 35%]
+tests/test_persistence.py::test_resume_unfinished_plan_after_restart PASSED [ 36%]
+tests/test_persistence.py::test_long_lived_thread_keeps_bounded_message_history PASSED [ 37%]
+tests/test_plan_execute.py::test_plan_execute_and_react_use_distinct_tool_registries PASSED [ 38%]
+tests/test_plan_execute.py::test_plan_pydantic_model PASSED              [ 39%]
+tests/test_plan_execute.py::test_plan_requires_two_to_five_steps[steps0] PASSED [ 40%]
+tests/test_plan_execute.py::test_plan_requires_two_to_five_steps[steps1] PASSED [ 41%]
+tests/test_plan_execute.py::test_replan_decision_pydantic_model PASSED   [ 43%]
+tests/test_plan_execute.py::test_replan_action_requires_updated_steps PASSED [ 44%]
+tests/test_plan_execute.py::test_should_end_condition PASSED             [ 45%]
+tests/test_plan_execute.py::test_plan_execute_runs_nodes_in_order_and_accumulates_results PASSED [ 46%]
+tests/test_plan_execute.py::test_continue_keeps_plan_and_moves_to_next_step PASSED [ 47%]
+tests/test_plan_execute.py::test_replan_replaces_only_remaining_steps PASSED [ 48%]
+tests/test_plan_execute.py::test_graph_finishes_automatically_after_all_steps PASSED [ 49%]
+tests/test_plan_execute.py::test_replanner_node_runs_after_final_executor PASSED [ 50%]
+tests/test_plan_execute.py::test_finish_can_stop_before_remaining_steps PASSED [ 51%]
+tests/test_plan_execute.py::test_executor_and_replanner_use_bounded_result_context PASSED [ 52%]
+tests/test_plan_execute.py::test_agentic_executor_selects_rag_only_for_information_step PASSED [ 53%]
+tests/test_provider.py::test_missing_provider_configuration_is_explicitly_skipped PASSED [ 54%]
+tests/test_provider.py::test_provider_config_masks_api_key PASSED        [ 55%]
+tests/test_provider.py::test_provider_config_accepts_gemini_model_alias PASSED [ 56%]
+tests/test_provider.py::test_build_gemini_react_models_binds_only_safe_tools PASSED [ 58%]
+tests/test_runtime_guards.py::test_max_steps_stops_before_another_agent_call PASSED [ 59%]
+tests/test_runtime_guards.py::test_timeout_records_timeout_status PASSED [ 60%]
+tests/test_runtime_guards.py::test_loop_detection_stops_third_identical_tool_call PASSED [ 61%]
+tests/test_runtime_guards.py::test_runtime_trajectory_contains_required_event_fields PASSED [ 62%]
+tests/test_runtime_guards.py::test_react_step_executes_sequential_safe_tools_and_retains_outputs PASSED [ 63%]
+tests/test_runtime_guards.py::test_react_step_returns_explicit_guard_statuses PASSED [ 64%]
+tests/test_runtime_guards.py::test_react_step_returns_tool_error_and_never_executes_unknown_tool PASSED [ 65%]
+tests/test_runtime_guards.py::test_react_step_pauses_before_risky_tool_and_retains_safe_output PASSED [ 66%]
+tests/test_runtime_guards.py::test_react_step_does_not_report_unreached_risk_after_safe_tool_error PASSED [ 67%]
+tests/test_safety.py::test_canonicalize_tool_call_is_independent_of_argument_order PASSED [ 68%]
+tests/test_safety.py::test_repeat_guard_blocks_the_third_identical_call PASSED [ 69%]
+tests/test_safety.py::test_repeat_guard_resets_after_a_different_call PASSED [ 70%]
+tests/test_safety.py::test_timeout_is_inclusive PASSED                   [ 72%]
+tests/test_safety.py::test_run_config_has_practical_task_defaults PASSED [ 73%]
+tests/test_safety.py::test_run_config_rejects_invalid_limits PASSED      [ 74%]
+tests/test_tools.py::test_transactions_are_loaded_from_csv_fixture PASSED [ 75%]
+tests/test_tools.py::test_budget_limits_are_loaded_from_json_fixture PASSED [ 76%]
+tests/test_tools.py::test_budget_limits_loader_rejects_non_positive_limit PASSED [ 77%]
+tests/test_tools.py::test_transaction_loader_rejects_invalid_csv_row PASSED [ 78%]
+tests/test_tools.py::test_query_transactions_returns_product_total PASSED [ 79%]
+tests/test_tools.py::test_query_transactions_rejects_reversed_dates PASSED [ 80%]
+tests/test_tools.py::test_summarize_spending_returns_october_total PASSED [ 81%]
+tests/test_tools.py::test_summarize_spending_rejects_empty_category PASSED [ 82%]
+tests/test_tools.py::test_summarize_spending_rejects_invalid_category_lists[\u041f\u0440\u043e\u0434\u0443\u043a\u0442\u0438] PASSED [ 83%]
+tests/test_tools.py::test_summarize_spending_rejects_invalid_category_lists[categories1] PASSED [ 84%]
+tests/test_tools.py::test_summarize_spending_rejects_invalid_category_lists[categories2] PASSED [ 86%]
+tests/test_tools.py::test_compare_categories_returns_difference PASSED   [ 87%]
+tests/test_tools.py::test_compare_categories_rejects_empty_category PASSED [ 88%]
+tests/test_tools.py::test_check_budget_status_reports_product_overage PASSED [ 89%]
+tests/test_tools.py::test_check_budget_status_rejects_invalid_month PASSED [ 90%]
+tests/test_tools.py::test_check_budget_status_rejects_single_digit_month PASSED [ 91%]
+tests/test_tools.py::test_check_budget_status_rejects_invalid_category_lists[\u041f\u0440\u043e\u0434\u0443\u043a\u0442\u0438] PASSED [ 92%]
+tests/test_tools.py::test_check_budget_status_rejects_invalid_category_lists[categories1] PASSED [ 93%]
+tests/test_tools.py::test_check_budget_status_rejects_invalid_category_lists[categories2] PASSED [ 94%]
+tests/test_tools.py::test_query_transactions_marks_unknown_category_as_no_data PASSED [ 95%]
+tests/test_tools.py::test_transfer_to_savings_returns_success PASSED     [ 96%]
+tests/test_tools.py::test_transfer_to_savings_rejects_invalid_input PASSED [ 97%]
+tests/test_tools.py::test_domain_tool_returns_standard_success_envelope PASSED [ 98%]
+tests/test_tools.py::test_rag_tool_rejects_empty_query PASSED            [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 17 warnings
+  /Users/akachk/development/react_agent/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /Users/akachk/development/react_agent/.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+tests/test_live_agent.py::test_live_react_query_uses_safe_domain_tool
+tests/test_live_plan_execute.py::test_live_plan_execute_with_rag
+tests/test_live_plan_execute.py::test_live_hitl_interrupt_and_approve
+  /Users/akachk/development/react_agent/.venv/lib/python3.14/site-packages/langchain_google_genai/chat_models.py:4059: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+    request = self._build_request_config(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 92 passed, 1 skipped, 21 warnings in 22.36s ==================

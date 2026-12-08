@@ -59,10 +59,12 @@ def test_query_transactions_returns_product_total() -> None:
     result = json.loads(
         query_transactions.invoke({**OCTOBER, "category": "Продукти"})
     )
+    data = result["data"]
 
-    assert result["total"] == 3800.0
-    assert result["count"] == 3
-    assert result["no_data"] is False
+    assert result["status"] == "success"
+    assert data["total"] == 3800.0
+    assert data["count"] == 3
+    assert data["no_data"] is False
 
 
 def test_query_transactions_rejects_reversed_dates() -> None:
@@ -75,10 +77,12 @@ def test_query_transactions_rejects_reversed_dates() -> None:
 
 def test_summarize_spending_returns_october_total() -> None:
     result = json.loads(summarize_spending.invoke(OCTOBER))
+    data = result["data"]
 
-    assert result["total"] == 8000.0
-    assert result["by_category"]["Продукти"] == 3800.0
-    assert result["no_data"] is False
+    assert result["status"] == "success"
+    assert data["total"] == 8000.0
+    assert data["by_category"]["Продукти"] == 3800.0
+    assert data["no_data"] is False
 
 
 def test_summarize_spending_rejects_empty_category() -> None:
@@ -104,10 +108,12 @@ def test_compare_categories_returns_difference() -> None:
             }
         )
     )
+    data = result["data"]
 
-    assert result["difference"] == 2800.0
-    assert result["category_a"]["total"] == 3800.0
-    assert result["category_b"]["total"] == 1000.0
+    assert result["status"] == "success"
+    assert data["difference"] == 2800.0
+    assert data["category_a"]["total"] == 3800.0
+    assert data["category_b"]["total"] == 1000.0
 
 
 def test_compare_categories_rejects_empty_category() -> None:
@@ -121,13 +127,13 @@ def test_compare_categories_rejects_empty_category() -> None:
 
 def test_check_budget_status_reports_product_overage() -> None:
     result = json.loads(check_budget_status.invoke({"month": "2026-10"}))
-    products = next(
-        item for item in result["categories"] if item["category"] == "Продукти"
-    )
+    data = result["data"]
+    products = next(item for item in data["categories"] if item["category"] == "Продукти")
 
+    assert result["status"] == "success"
     assert products["difference"] == 300.0
     assert products["exceeded"] is True
-    assert result["no_data"] is False
+    assert data["no_data"] is False
 
 
 def test_check_budget_status_rejects_invalid_month() -> None:
@@ -152,10 +158,12 @@ def test_query_transactions_marks_unknown_category_as_no_data() -> None:
     result = json.loads(
         query_transactions.invoke({**OCTOBER, "category": "Невідома категорія"})
     )
+    data = result["data"]
 
-    assert result["total"] == 0.0
-    assert result["transactions"] == []
-    assert result["no_data"] is True
+    assert result["status"] == "success"
+    assert data["total"] == 0.0
+    assert data["transactions"] == []
+    assert data["no_data"] is True
 
 
 def test_transfer_to_savings_returns_success() -> None:
@@ -170,9 +178,9 @@ def test_transfer_to_savings_returns_success() -> None:
     )
 
     assert result["status"] == "success"
-    assert result["amount"] == 2500.0
-    assert "transaction_id" in result
-    assert result["destination_account"] == "Скарбничка / Резервний фонд"
+    assert result["data"]["amount"] == 2500.0
+    assert "transaction_id" in result["data"]
+    assert result["data"]["destination_account"] == "Скарбничка / Резервний фонд"
 
 
 def test_transfer_to_savings_rejects_invalid_input() -> None:
@@ -182,3 +190,18 @@ def test_transfer_to_savings_rejects_invalid_input() -> None:
         TransferToSavingsInput(amount=100, destination_account="   ", reason="Тест")
     with pytest.raises(ValidationError):
         TransferToSavingsInput(amount=100, destination_account="Резерв", reason="")
+
+
+def test_domain_tool_returns_standard_success_envelope() -> None:
+    payload = json.loads(query_transactions.invoke(OCTOBER))
+
+    assert payload["status"] == "success"
+    assert payload["data"]["total"] == 8000.0
+    assert payload["data"]["count"] == 9
+
+
+def test_rag_tool_rejects_empty_query() -> None:
+    from knowledge import SearchKnowledgeInput
+
+    with pytest.raises(ValidationError, match="query"):
+        SearchKnowledgeInput(query=" ")
