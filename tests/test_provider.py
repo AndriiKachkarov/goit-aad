@@ -1,9 +1,12 @@
-import provider
-from agent import AgentAnswer
-from prompts import FINANCE_SYSTEM_PROMPT
 from pydantic import SecretStr
 
+import provider
+from agent import AgentAnswer
+from mas_langgraph import HandoffDecision, MASModels, RouteDecision
+from plan_execute import Plan, ReplanDecision
+from prompts import FINANCE_SYSTEM_PROMPT
 from provider import (
+    build_gemini_mas_models,
     build_gemini_react_models,
     load_provider_config,
 )
@@ -12,12 +15,11 @@ from provider import (
 def test_missing_provider_configuration_is_explicitly_skipped() -> None:
     assert load_provider_config({}) is None
     assert load_provider_config({"GEMINI_API_KEY": "secret"}) is None
-    assert load_provider_config({"LLM_MODEL": "model"}) is None
 
 
 def test_provider_config_masks_api_key() -> None:
     config = load_provider_config(
-        {"GEMINI_API_KEY": "super-secret", "LLM_MODEL": "gemini-test"}
+        {"GEMINI_API_KEY": "super-secret", "GEMINI_MODEL": "gemini-test"}
     )
 
     assert config is not None
@@ -27,7 +29,7 @@ def test_provider_config_masks_api_key() -> None:
     assert "super-secret" not in config.model_dump_json()
 
 
-def test_provider_config_accepts_gemini_model_alias() -> None:
+def test_provider_config_accepts_gemini_model() -> None:
     config = load_provider_config(
         {"GEMINI_API_KEY": "secret", "GEMINI_MODEL": "gemini-test"}
     )
@@ -73,3 +75,50 @@ def test_build_gemini_react_models_binds_only_safe_tools(monkeypatch) -> None:
     }
     assert finalizer({"messages": []}).answer == "Готово"
     assert agent_model.invocations[-1][0].content == FINANCE_SYSTEM_PROMPT
+
+
+def test_build_gemini_mas_models_uses_structured_router(monkeypatch) -> None:
+    class StructuredModel:
+        def __init__(self, schema):
+            self.schema = schema
+
+        def invoke(self, _payload):
+            return AgentAnswer(answer="Готово", confidence=1.0, sources=[])
+
+    class FakeChat:
+        instances = []
+
+        def __init__(self, **_kwargs):
+            self.schemas = []
+            self.invocations = []
+            self.__class__.instances.append(self)
+
+        def with_structured_output(self, schema):
+            self.schemas.append(schema)
+            return StructuredModel(schema)
+
+        def bind_tools(self, tools):
+            self.bound_tools = tools
+            return self
+
+    monkeypatch.setattr(provider, "ChatGoogleGenerativeAI", FakeChat)
+    config = provider.ProviderConfig(
+        model="gemini-test",
+        api_key=SecretStr("secret"),
+    )
+
+    models = build_gemini_mas_models(config)
+
+    assert isinstance(models, MASModels)
+    assert models.router.schema is RouteDecision
+    assert models.handoff_router.schema is HandoffDecision
+    assert set(HandoffDecision.model_fields) == {"handoff", "reasoning"}
+    assert models.planner.schema is Plan
+    assert models.replanner.schema is ReplanDecision
+    assert FakeChat.instances[0].schemas == [
+        RouteDecision,
+        HandoffDecision,
+        Plan,
+        ReplanDecision,
+        AgentAnswer,
+    ]

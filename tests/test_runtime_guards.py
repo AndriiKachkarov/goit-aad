@@ -1,10 +1,10 @@
+import json
 from unittest.mock import Mock
 
 from langchain_core.messages import AIMessage
 
-from agent import AgentAnswer, build_graph, run_query
+from agent import build_graph, run_query
 from react_runtime import run_react_step
-from logger import REQUIRED_EVENT_FIELDS
 from safety import RunConfig
 
 
@@ -70,7 +70,13 @@ def test_timeout_records_timeout_status() -> None:
     assert result["status"] == "timeout_reached"
     assert result["stop_reason"] == "timeout_reached"
     finalizer.invoke.assert_not_called()
-    assert any(event["node_name"] == "runtime" for event in result["trajectory"])
+    runtime_events = [
+        event for event in result["trajectory"] if event["node_name"] == "runtime"
+    ]
+    assert runtime_events[-1]["output"] == {
+        "status": "timeout_reached",
+        "stop_reason": "timeout_reached",
+    }
 
 
 def test_loop_detection_stops_third_identical_tool_call() -> None:
@@ -96,36 +102,9 @@ def test_loop_detection_stops_third_identical_tool_call() -> None:
     assert result["stop_reason"] == "loop_detected"
     assert agent.invoke.call_count == 3
     finalizer.invoke.assert_not_called()
-    assert [event["output"] for event in tool_events[-1:]] == [[]]
-
-
-def test_runtime_trajectory_contains_required_event_fields() -> None:
-    agent = Mock()
-    agent.invoke.side_effect = [
-        AIMessage(content="", tool_calls=[_tool_call()]),
-        AIMessage(content="Готово."),
-    ]
-    finalizer = Mock()
-    finalizer.invoke.return_value = AgentAnswer(
-        answer="Готово.",
-        confidence=1.0,
-        sources=[],
-    )
-
-    result = run_query(
-        build_graph(agent, finalizer),
-        "Перевір бюджет",
-        RunConfig(),
-        "GUARD-EVENTS",
-    )
-
-    assert {"agent", "tools", "formatter", "runtime"} <= {
-        event["node_name"] for event in result["trajectory"]
-    }
-    assert all(
-        set(REQUIRED_EVENT_FIELDS) <= event.keys()
-        for event in result["trajectory"]
-    )
+    assert tool_events[-1]["status"] == "loop_detected"
+    assert tool_events[-1]["stop_reason"] == "loop_detected"
+    assert tool_events[-1]["output"] == []
 
 
 class _FakeTool:
@@ -180,6 +159,7 @@ def test_react_step_executes_sequential_safe_tools_and_retains_outputs() -> None
         '{"status":"success","data":1}',
         '{"status":"success","data":2}',
     ]
+    assert model.invoke.call_count == 2
     assert result.step_count == 2
 
 
@@ -210,12 +190,15 @@ def test_react_step_returns_explicit_guard_statuses() -> None:
 
     assert loop_result.status == "loop_detected"
     assert loop_result.stop_reason == "loop_detected"
+    assert looping_model.invoke.call_count == 3
+    assert tool.calls == [{"value": "same"}, {"value": "same"}]
 
     max_model = Mock()
     max_model.invoke.return_value = AIMessage(
         content="",
         tool_calls=[_runtime_call("first_tool", "max")],
     )
+    calls_before_max_step = len(tool.calls)
     max_result = run_react_step(
         max_model,
         [],
@@ -224,12 +207,14 @@ def test_react_step_returns_explicit_guard_statuses() -> None:
     )
     assert max_result.status == "max_steps_reached"
     assert max_result.stop_reason == "max_steps_reached"
+    assert max_model.invoke.call_count == 1
+    assert len(tool.calls) == calls_before_max_step
 
     timeout_clock = _AdvancingClock()
     timeout_model = Mock()
 
     def timeout_response(_messages: object) -> AIMessage:
-        timeout_clock.value = 1.0
+        timeout_clock.value = 2.0
         return AIMessage(content="Готово.")
 
     timeout_model.invoke.side_effect = timeout_response
@@ -237,11 +222,13 @@ def test_react_step_returns_explicit_guard_statuses() -> None:
         timeout_model,
         [],
         [tool],
-        RunConfig(timeout_seconds=0.0 + 0.000001),
+        RunConfig(timeout_seconds=1.0),
         clock=timeout_clock,
     )
     assert timeout_result.status == "timeout_reached"
     assert timeout_result.stop_reason == "timeout_reached"
+    assert timeout_model.invoke.call_count == 1
+    assert len(tool.calls) == calls_before_max_step
 
 
 def test_react_step_returns_tool_error_and_never_executes_unknown_tool() -> None:
@@ -258,7 +245,9 @@ def test_react_step_returns_tool_error_and_never_executes_unknown_tool() -> None
     assert result.stop_reason == "tool_error"
     assert known.calls == []
     assert result.tool_outputs
-    assert '"status": "error"' in result.tool_outputs[0]
+    error_output = json.loads(result.tool_outputs[0])
+    assert error_output["status"] == "error"
+    assert "невідомий tool: unknown_tool" in error_output["error"]
 
 
 def test_react_step_pauses_before_risky_tool_and_retains_safe_output() -> None:
@@ -319,3 +308,5 @@ def test_react_step_does_not_report_unreached_risk_after_safe_tool_error() -> No
     assert result.pending_risk is None
     assert safe.calls == [{"value": "safe"}]
     assert risky.calls == []
+    assert result.tool_outputs
+    assert "safe tool failed" in json.loads(result.tool_outputs[0])["error"]

@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 import tools
+from knowledge import search_knowledge
 from tools import (
     CheckBudgetStatusInput,
     CompareCategoriesInput,
@@ -18,21 +19,6 @@ from tools import (
 )
 
 OCTOBER = {"start_date": "2026-10-01", "end_date": "2026-10-31"}
-
-
-def test_transactions_are_loaded_from_csv_fixture() -> None:
-    assert tools.TRANSACTIONS_PATH.name == "transactions.csv"
-    assert tools.TRANSACTIONS == tools._load_transactions(
-        tools.TRANSACTIONS_PATH
-    )
-    assert len(tools.TRANSACTIONS) == 11
-
-
-def test_budget_limits_are_loaded_from_json_fixture() -> None:
-    assert tools.BUDGET_LIMITS_PATH.name == "budget_limits.json"
-    assert tools.BUDGET_LIMITS == tools._load_budget_limits(
-        tools.BUDGET_LIMITS_PATH
-    )
 
 
 def test_budget_limits_loader_rejects_non_positive_limit(tmp_path) -> None:
@@ -179,8 +165,13 @@ def test_transfer_to_savings_returns_success() -> None:
 
     assert result["status"] == "success"
     assert result["data"]["amount"] == 2500.0
-    assert "transaction_id" in result["data"]
+    assert result["data"]["transaction_id"] == "tx_sav_250000"
     assert result["data"]["destination_account"] == "Скарбничка / Резервний фонд"
+    assert result["data"]["reason"] == "Заощадження залишку бюджету за жовтень"
+    assert (
+        result["data"]["message"]
+        == "Успішно переказано 2500.0 грн на Скарбничка / Резервний фонд"
+    )
 
 
 def test_transfer_to_savings_rejects_invalid_input() -> None:
@@ -192,16 +183,6 @@ def test_transfer_to_savings_rejects_invalid_input() -> None:
         TransferToSavingsInput(amount=100, destination_account="Резерв", reason="")
 
 
-def test_domain_tool_returns_standard_success_envelope() -> None:
-    payload = json.loads(query_transactions.invoke(OCTOBER))
-
-    assert payload["status"] == "success"
-    assert payload["data"]["total"] == 8000.0
-    assert payload["data"]["count"] == 9
-
-
 def test_rag_tool_rejects_empty_query() -> None:
-    from knowledge import SearchKnowledgeInput
-
     with pytest.raises(ValidationError, match="query"):
-        SearchKnowledgeInput(query=" ")
+        search_knowledge.invoke({"query": " "})

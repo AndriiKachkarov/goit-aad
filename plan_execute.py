@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import (
@@ -19,13 +20,18 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from guardrails import redact_public_data, tool_guardrail
+
 model_validator, model_validator
 
+from logger import annotate_tool_transports, make_trajectory_event
 from knowledge import search_knowledge
 from prompts import build_finance_messages
 from react_runtime import ReactStepResult, run_react_step
-from safety import RunConfig
+from safety import RunConfig, RunStatus, with_gemini_rate_limit_retry
 from tools import TOOLS
+from tools_legacy import TransferToSavingsInput
 
 DEFAULT_DB_PATH = "agent_state.db"
 MAX_PLAN_STEPS = 5
@@ -171,6 +177,7 @@ class PlanExecuteState(TypedDict, total=False):
     step_tool_outputs: list[str]
     step_last_call_signature: str | None
     step_repeat_count: int
+    trajectory: list[dict[str, Any]]
 
 
 # ── Router ───────────────────────────────────────────────────────
@@ -245,16 +252,71 @@ def make_planner_node(planner_llm: Any):
 def _bind_executor_tools(
     llm_with_tools: Any,
     tools_by_name: dict[str, BaseTool],
+    *,
+    restrict_tools: bool = False,
 ) -> Any:
     """Expose the complete tool catalog while execution keeps a safe subset."""
     bind_tools = getattr(llm_with_tools, "bind_tools", None)
     if not callable(bind_tools):
         return llm_with_tools
 
-    complete_tools = dict(TOOLS_BY_NAME)
-    complete_tools.update(tools_by_name)
-    bound = bind_tools(list(complete_tools.values()))
-    return llm_with_tools if bound is None else bound
+    if restrict_tools:
+        available_tools = list(tools_by_name.values())
+    else:
+        complete_tools = dict(TOOLS_BY_NAME)
+        complete_tools.update(tools_by_name)
+        available_tools = list(complete_tools.values())
+    bound = bind_tools(available_tools)
+    return with_gemini_rate_limit_retry(
+        llm_with_tools if bound is None else bound
+    )
+
+
+def _trace_plan_node(
+    node: Callable[[PlanExecuteState], dict[str, Any]],
+    *,
+    node_name: str,
+    agent_name: str,
+):
+    def traced_node(state: PlanExecuteState) -> dict[str, Any]:
+        started = time.perf_counter()
+        update = node(state)
+        event = make_trajectory_event(
+            step_number=len(state.get("trajectory", [])) + 1,
+            node_name=node_name,
+            input_data=redact_public_data(
+                {
+                    "current_step": state.get("current_step", 0),
+                    "plan": state.get("plan", []),
+                }
+            ),
+            output_data=redact_public_data(
+                {
+                    "current_step": update.get(
+                        "current_step", state.get("current_step", 0)
+                    ),
+                    "completed": update.get(
+                        "completed", state.get("completed", False)
+                    ),
+                    "results": update.get("results", state.get("results", [])),
+                }
+            ),
+            tool_names=[],
+            tool_calls=[],
+            duration_ms=(time.perf_counter() - started) * 1000,
+            status="completed" if update.get("completed", False) else "running",
+            stop_reason=None,
+            agent_name=agent_name,
+        )
+        return {
+            **update,
+            "trajectory": [
+                *redact_public_data(state.get("trajectory", [])),
+                event,
+            ],
+        }
+
+    return traced_node
 
 
 def _bounded_step_messages(messages: list[BaseMessage]) -> list[BaseMessage]:
@@ -310,28 +372,107 @@ def make_executor_node(
     tools_by_name: dict[str, BaseTool],
     *,
     react_config: RunConfig | None = None,
+    restrict_tools: bool = False,
+    trace_agent_name: str | None = None,
 ):
-    executor_model = _bind_executor_tools(llm_with_tools, tools_by_name)
+    executor_model = _bind_executor_tools(
+        llm_with_tools,
+        tools_by_name,
+        restrict_tools=restrict_tools,
+    )
     safe_tools = [
-        tool for name, tool in tools_by_name.items() if name not in RISKY_TOOLS
+        tool
+        for name, tool in tools_by_name.items()
+        if name not in RISKY_TOOLS
+        and (
+            trace_agent_name is None
+            or tool_guardrail(trace_agent_name, name)
+        )
     ]
     config = react_config or RunConfig()
 
     def executor_node(state: PlanExecuteState) -> dict[str, Any]:
         """Виконує поточний крок плану через вкладений guarded ReAct loop."""
+        started = time.perf_counter()
         step_idx = state.get("current_step", 0)
         plan = state.get("plan", [])
         results = state.get("results", [])
 
-        if step_idx >= len(plan):
+        def finish(
+            update: dict[str, Any],
+            *,
+            tool_calls: list[dict[str, Any]] | None = None,
+            status: RunStatus = "running",
+        ) -> dict[str, Any]:
+            if trace_agent_name is None:
+                return update
+            sanitized_update: dict[str, Any] = {}
+            for key, value in update.items():
+                if key == "messages":
+                    sanitized_update[key] = [
+                        message.model_copy(
+                            update={
+                                "content": redact_public_data(message.content),
+                                **(
+                                    {
+                                        "tool_calls": redact_public_data(
+                                            message.tool_calls
+                                        )
+                                    }
+                                    if isinstance(message, AIMessage)
+                                    else {}
+                                ),
+                            }
+                        )
+                        if isinstance(message, BaseMessage)
+                        else redact_public_data(message)
+                        for message in value
+                    ]
+                elif key == "results":
+                    sanitized_update[key] = redact_public_data(value)
+                else:
+                    sanitized_update[key] = value
+            update = sanitized_update
+            calls = annotate_tool_transports(tool_calls or [], tools_by_name)
+            event = make_trajectory_event(
+                step_number=len(state.get("trajectory", [])) + 1,
+                node_name="executor",
+                input_data=redact_public_data(
+                    {"current_step": step_idx, "plan": plan}
+                ),
+                output_data=redact_public_data(
+                    {
+                        "status": status,
+                        "results": update.get("results", results),
+                    }
+                ),
+                tool_names=[str(call["name"]) for call in calls],
+                tool_calls=redact_public_data(calls),
+                duration_ms=(time.perf_counter() - started) * 1000,
+                status=status,
+                stop_reason=None if status == "completed" else status,
+                agent_name=trace_agent_name,
+            )
             return {
-                "completed": True,
-                "step_messages": [],
-                "step_tool_outputs": [],
-                "pending_risk": None,
-                "step_last_call_signature": None,
-                "step_repeat_count": 0,
+                **update,
+                "trajectory": [
+                    *redact_public_data(state.get("trajectory", [])),
+                    event,
+                ],
             }
+
+        if step_idx >= len(plan):
+            return finish(
+                {
+                    "completed": True,
+                    "step_messages": [],
+                    "step_tool_outputs": [],
+                    "pending_risk": None,
+                    "step_last_call_signature": None,
+                    "step_repeat_count": 0,
+                },
+                status="completed",
+            )
 
         initial_messages = state.get("step_messages") or build_finance_messages(
             _step_prompt(step_idx=step_idx, plan=plan, results=results)
@@ -341,7 +482,7 @@ def make_executor_node(
             _bounded_step_messages(initial_messages),
             safe_tools,
             config,
-            risky_tools=frozenset(RISKY_TOOLS),
+            risky_tools=frozenset(RISKY_TOOLS.intersection(tools_by_name)),
             last_call_signature=state.get("step_last_call_signature"),
             repeat_count=state.get("step_repeat_count", 0),
         )
@@ -349,70 +490,87 @@ def make_executor_node(
         step_outputs = _tool_output_labels(react_result)
         detail = _result_detail(react_result)
         step_text = plan[step_idx]
+        tool_calls = [
+            call
+            for message in react_result.messages
+            for call in getattr(message, "tool_calls", [])
+        ]
 
         if react_result.status == "pending_risk":
             risk = react_result.pending_risk or {}
             call_id = risk.get("call_id", risk.get("id"))
-            return {
-                "current_step": step_idx,
-                "completed": False,
-                "step_messages": step_messages,
-                "step_tool_outputs": step_outputs,
-                "pending_risk": {
-                    "name": str(risk["name"]),
-                    "args": dict(risk.get("args", {})),
-                    "call_id": str(call_id) if call_id is not None else None,
-                },
-                "step_last_call_signature": react_result.last_call_signature,
-                "step_repeat_count": react_result.repeat_count,
-                "messages": [
-                    AIMessage(
-                        content=(
-                            f"Крок {step_idx + 1} очікує ризикової дії: "
-                            f"{risk}"
+            return finish(
+                {
+                    "current_step": step_idx,
+                    "completed": False,
+                    "step_messages": step_messages,
+                    "step_tool_outputs": step_outputs,
+                    "pending_risk": {
+                        "name": str(risk["name"]),
+                        "args": dict(risk.get("args", {})),
+                        "call_id": str(call_id) if call_id is not None else None,
+                    },
+                    "step_last_call_signature": react_result.last_call_signature,
+                    "step_repeat_count": react_result.repeat_count,
+                    "messages": [
+                        AIMessage(
+                            content=(
+                                f"Крок {step_idx + 1} очікує ризикової дії: "
+                                f"{risk}"
+                            )
                         )
-                    )
-                ],
-            }
+                    ],
+                },
+                tool_calls=tool_calls,
+                status="pending_risk",
+            )
 
         if react_result.status == "completed":
             result_text = f"Крок {step_idx + 1} ({step_text}): {detail}"
-            return {
-                "current_step": step_idx + 1,
-                "results": [*results, result_text],
-                "messages": [
-                    AIMessage(content=f"Виконано крок {step_idx + 1}: {detail}")
-                ],
-                "step_messages": [],
-                "step_tool_outputs": [],
-                "pending_risk": None,
-                "step_last_call_signature": None,
-                "step_repeat_count": 0,
-            }
+            return finish(
+                {
+                    "current_step": step_idx + 1,
+                    "results": [*results, result_text],
+                    "messages": [
+                        AIMessage(content=f"Виконано крок {step_idx + 1}: {detail}")
+                    ],
+                    "step_messages": [],
+                    "step_tool_outputs": [],
+                    "pending_risk": None,
+                    "step_last_call_signature": None,
+                    "step_repeat_count": 0,
+                },
+                tool_calls=tool_calls,
+                status="completed",
+            )
 
         failure_text = (
             f"Крок {step_idx + 1} ({step_text}): "
             f"status={react_result.status}; stop_reason={react_result.stop_reason}; "
             f"{detail}"
         )
-        return {
-            "current_step": step_idx,
-            "completed": False,
-            "results": [*results, failure_text],
-            "messages": [
-                AIMessage(
-                    content=(
-                        f"Крок {step_idx + 1} не завершено "
-                        f"(status={react_result.status}): {detail}"
+        return finish(
+            {
+                "current_step": step_idx,
+                "completed": False,
+                "results": [*results, failure_text],
+                "messages": [
+                    AIMessage(
+                        content=(
+                            f"Крок {step_idx + 1} не завершено "
+                            f"(status={react_result.status}): {detail}"
+                        )
                     )
-                )
-            ],
-            "step_messages": step_messages,
-            "step_tool_outputs": step_outputs,
-            "pending_risk": None,
-            "step_last_call_signature": react_result.last_call_signature,
-            "step_repeat_count": react_result.repeat_count,
-        }
+                ],
+                "step_messages": step_messages,
+                "step_tool_outputs": step_outputs,
+                "pending_risk": None,
+                "step_last_call_signature": react_result.last_call_signature,
+                "step_repeat_count": react_result.repeat_count,
+            },
+            tool_calls=tool_calls,
+            status=react_result.status,
+        )
 
     return executor_node
 
@@ -423,30 +581,66 @@ def _tool_result_content(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, default=str)
 
 
-def make_risky_action_node(tools_by_name: dict[str, BaseTool]):
+def make_risky_action_node(
+    tools_by_name: dict[str, BaseTool],
+    *,
+    agent_name: str | None = None,
+):
     def risky_action_node(state: PlanExecuteState) -> dict[str, Any]:
         pending_risk = state.get("pending_risk")
         if pending_risk is None:
             return {}
 
-        decision = normalize_hitl_decision(interrupt(pending_risk))
         tool_name = str(pending_risk["name"])
-        tool = tools_by_name[tool_name]
+        if tool_name not in RISKY_TOOLS or tool_name not in tools_by_name:
+            raise ValueError(f"Unregistered risky tool: {tool_name!r}")
+        if agent_name is not None and agent_name != "billing":
+            raise PermissionError(
+                f"Agent {agent_name!r} cannot request {tool_name!r}"
+            )
+
+        args = pending_risk.get("args")
+        if not isinstance(args, Mapping):
+            raise ValueError("Risky tool arguments must be a mapping")
         call_id = pending_risk.get("call_id", pending_risk.get("id"))
+        if not call_id:
+            raise ValueError("Risky tool call is missing its call ID")
+        matched_call = any(
+            call.get("id") == call_id
+            and call.get("name") == tool_name
+            and call.get("args") == dict(args)
+            for message in state.get("step_messages", [])
+            for call in getattr(message, "tool_calls", [])
+        )
+        if not matched_call:
+            raise ValueError("Risky tool does not match the pending model call")
+
+        interrupt_payload = {
+            "tool_name": tool_name,
+            "call_id": str(call_id),
+            "agent_name": agent_name,
+            "args": dict(args),
+        }
+        decision = normalize_hitl_decision(interrupt(interrupt_payload))
+        tool = tools_by_name[tool_name]
 
         if decision.decision == "reject":
             content = (
                 f"decision=reject; ВІДХИЛЕНО: "
                 f"{decision.reason or 'оператор відхилив ризикову дію'}"
             )
+            executed_args: dict[str, Any] | None = None
+            output = None
         else:
-            args = (
-                pending_risk.get("args", {})
-                if decision.decision == "approve"
-                else decision.args
+            requested_args = (
+                dict(args) if decision.decision == "approve" else decision.args
             )
-            validated_args = validate_tool_args(tool, args or {})
+            validated_args = TransferToSavingsInput.model_validate(
+                requested_args or {}
+            ).model_dump(mode="python")
+            validated_args = validate_tool_args(tool, validated_args)
             output = tool.invoke(validated_args)
+            executed_args = validated_args
             content = (
                 f"decision={decision.decision}; "
                 f"args={_tool_result_content(validated_args)}; "
@@ -460,7 +654,7 @@ def make_risky_action_node(tools_by_name: dict[str, BaseTool]):
                 tool_call_id=str(call_id or "unknown"),
             ),
         ]
-        return {
+        update = {
             "pending_risk": None,
             "step_messages": _bounded_step_messages(step_messages),
             "step_tool_outputs": [
@@ -468,6 +662,49 @@ def make_risky_action_node(tools_by_name: dict[str, BaseTool]):
                 content,
             ],
         }
+        if agent_name is not None:
+            status: RunStatus = (
+                "blocked" if decision.decision == "reject" else "completed"
+            )
+            logged_calls = (
+                annotate_tool_transports(
+                    [
+                        {
+                            "name": tool_name,
+                            "args": executed_args,
+                            "id": str(call_id),
+                            "type": "tool_call",
+                        }
+                    ],
+                    tools_by_name,
+                )
+                if executed_args is not None
+                else []
+            )
+            event = make_trajectory_event(
+                step_number=len(state.get("trajectory", [])) + 1,
+                node_name="risky_action",
+                input_data=redact_public_data(interrupt_payload),
+                output_data=redact_public_data(
+                    {
+                        "decision": decision.decision,
+                        "reason": decision.reason,
+                        "args": executed_args,
+                        "result": output,
+                    }
+                ),
+                tool_names=[tool_name] if logged_calls else [],
+                tool_calls=redact_public_data(logged_calls),
+                duration_ms=0.0,
+                status=status,
+                stop_reason="rejected" if decision.decision == "reject" else None,
+                agent_name=agent_name,
+            )
+            update["trajectory"] = [
+                *redact_public_data(state.get("trajectory", [])),
+                event,
+            ]
+        return update
 
     return risky_action_node
 
@@ -568,6 +805,9 @@ def create_plan_and_execute_graph(
     tools: list[BaseTool] | None = None,
     checkpointer: BaseCheckpointSaver | None = None,
     interrupt_after: list[str] | None = None,
+    restrict_tools: bool = False,
+    trace_agent_name: str | None = None,
+    dynamic_interrupt: bool = False,
 ):
     """Створює та компілює граф Plan-and-Execute.
 
@@ -579,9 +819,28 @@ def create_plan_and_execute_graph(
     tools_map = {t.name: t for t in used_tools}
 
     planner = make_planner_node(planner_llm)
-    executor = make_executor_node(executor_llm_with_tools, tools_map)
-    risky_action = make_risky_action_node(tools_map)
     replanner = make_replanner_node(replanner_llm)
+    if trace_agent_name is not None:
+        planner = _trace_plan_node(
+            planner,
+            node_name="planner",
+            agent_name=trace_agent_name,
+        )
+        replanner = _trace_plan_node(
+            replanner,
+            node_name="replanner",
+            agent_name=trace_agent_name,
+        )
+    executor = make_executor_node(
+        executor_llm_with_tools,
+        tools_map,
+        restrict_tools=restrict_tools,
+        trace_agent_name=trace_agent_name,
+    )
+    risky_action = make_risky_action_node(
+        tools_map,
+        agent_name=trace_agent_name,
+    )
 
     graph = StateGraph(PlanExecuteState)
 
@@ -603,7 +862,7 @@ def create_plan_and_execute_graph(
 
     return graph.compile(
         checkpointer=checkpointer,
-        interrupt_before=["risky_action"],
+        interrupt_before=[] if dynamic_interrupt else ["risky_action"],
         interrupt_after=interrupt_after,
     )
 
