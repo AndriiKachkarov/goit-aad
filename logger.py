@@ -4,7 +4,7 @@ import json
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from safety import RunStatus
 
@@ -19,6 +19,7 @@ class TrajectoryEvent(TypedDict):
     duration_ms: float
     status: RunStatus
     stop_reason: str | None
+    agent_name: NotRequired[str]
 
 
 REQUIRED_EVENT_FIELDS = (
@@ -59,12 +60,13 @@ def make_trajectory_event(
     duration_ms: float,
     status: RunStatus,
     stop_reason: str | None,
+    agent_name: str | None = None,
 ) -> TrajectoryEvent:
     if input_data is None:
         input_data = {"kind": input_kind or "unknown", "count": input_count}
     if output_data is None:
         output_data = {"kind": output_kind or "unknown", "count": output_count}
-    return {
+    event: TrajectoryEvent = {
         "step_number": step_number,
         "node_name": node_name,
         "input": input_data,
@@ -79,6 +81,25 @@ def make_trajectory_event(
         "status": status,
         "stop_reason": stop_reason,
     }
+    if agent_name is not None:
+        event["agent_name"] = agent_name
+    return event
+
+
+def annotate_tool_transports(
+    calls: Sequence[Mapping[str, Any]],
+    tools_by_name: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """Include explicit transport metadata for tools that define it."""
+    annotated: list[dict[str, Any]] = []
+    for call in calls:
+        tool = tools_by_name.get(str(call.get("name", "")))
+        metadata = (getattr(tool, "metadata", None) or {}) if tool is not None else {}
+        transport = metadata.get("transport")
+        annotated.append(
+            {**call, "transport": transport} if transport is not None else dict(call)
+        )
+    return annotated
 
 
 def _json_safe(value: Any) -> Any:
@@ -106,7 +127,7 @@ def _safe_trajectory_event(event: Mapping[str, Any]) -> dict[str, Any]:
         for call in tool_calls
         if isinstance(call, Mapping) and "name" in call
     ]
-    return {
+    safe_event = {
         "step_number": event["step_number"],
         "node_name": event["node_name"],
         "input": _json_safe(event.get("input")),
@@ -117,6 +138,9 @@ def _safe_trajectory_event(event: Mapping[str, Any]) -> dict[str, Any]:
         "status": event["status"],
         "stop_reason": event["stop_reason"],
     }
+    if "agent_name" in event:
+        safe_event["agent_name"] = str(event["agent_name"])
+    return safe_event
 
 
 def _safe_trajectory_run(run: Mapping[str, Any]) -> dict[str, Any]:

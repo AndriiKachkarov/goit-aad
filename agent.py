@@ -8,16 +8,20 @@ from langchain_core.messages import (
     AIMessage,
     AnyMessage,
     BaseMessage,
+    SystemMessage,
     ToolMessage,
 )
+from langchain_core.tools import BaseTool
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, Field
 
+from guardrails import redact_public_data, tool_guardrail
 from knowledge import search_knowledge
-from logger import make_trajectory_event
+from logger import annotate_tool_transports, make_trajectory_event
 from prompts import build_finance_messages
 from react_runtime import (
     InvocationTimeout,
@@ -92,6 +96,7 @@ class AgentState(TypedDict, total=False):
     final_answer: AgentAnswer | None
     clock: Callable[[], float]
     event_clock: Callable[[], float]
+    agent_name: str
 
 
 def _message_for_log(message: BaseMessage) -> dict[str, Any]:
@@ -188,6 +193,7 @@ def _append_event(
         duration_ms=max(0.0, (ended_at - started_at) * 1000),
         status=status,
         stop_reason=stop_reason,
+        agent_name=state.get("agent_name"),
     )
     return [*state.get("trajectory", []), event]
 
@@ -380,12 +386,23 @@ def guarded_tools_node(
     state: AgentState,
     tool_node: ToolNode,
     default_clock: Callable[[], float],
+    tools: Sequence[BaseTool],
 ) -> dict[str, Any]:
     clock = state.get("clock", default_clock)
     event_clock = state.get("event_clock", time.perf_counter)
     event_started = event_clock()
     last_message = state["messages"][-1]
     calls = _tool_calls(last_message)
+    logged_calls = annotate_tool_transports(
+        calls,
+        {tool.name: tool for tool in tools},
+    )
+    agent_name = state.get("agent_name")
+    permitted_tools = {
+        tool.name
+        for tool in tools
+        if agent_name is None or tool_guardrail(agent_name, tool.name)
+    }
 
     def invoke_call(call: dict[str, Any]) -> Any:
         single_message = AIMessage(
@@ -402,7 +419,7 @@ def guarded_tools_node(
 
     execution = execute_tool_calls(
         calls,
-        tool_names={tool.name for tool in REACT_TOOLS},
+        tool_names=permitted_tools,
         invoke_tool=invoke_call,
         loop_threshold=state["loop_threshold"],
         last_signature=state.get("last_call_signature"),
@@ -429,7 +446,7 @@ def guarded_tools_node(
             tool_names=_tool_names_from_calls(calls),
             input_data=_message_for_log(last_message),
             output_data=_messages_for_log(execution.messages),
-            tool_calls=calls,
+            tool_calls=logged_calls,
             started_at=event_started,
             ended_at=event_clock(),
             status=execution.status,
@@ -497,6 +514,10 @@ def formatter_node(
             answer = _partial_answer(status, stop_reason)
 
     sources = list(dict.fromkeys([*answer.sources, *tools_used]))
+    if state.get("agent_name"):
+        answer = AgentAnswer.model_validate(
+            redact_public_data(answer.model_dump())
+        )
     answer = answer.model_copy(update={"sources": sources})
     final_status: RunStatus = status if status != "running" else "completed"
     return {
@@ -528,13 +549,16 @@ def build_graph(
     finalizer: Any,
     *,
     clock: Callable[[], float] = time.monotonic,
+    tools: Sequence[BaseTool] | None = None,
+    checkpointer: BaseCheckpointSaver | bool | None = None,
 ) -> CompiledStateGraph:
-    tool_node = ToolNode(REACT_TOOLS, handle_tool_errors=_format_tool_error)
+    allowed_tools = list(REACT_TOOLS if tools is None else tools)
+    tool_node = ToolNode(allowed_tools, handle_tool_errors=_format_tool_error)
     workflow = StateGraph(AgentState)
     workflow.add_node("agent", lambda state: agent_node(state, agent_model, clock))
     workflow.add_node(
         "tools",
-        lambda state: guarded_tools_node(state, tool_node, clock),
+        lambda state: guarded_tools_node(state, tool_node, clock, allowed_tools),
     )
     workflow.add_node(
         "formatter",
@@ -548,7 +572,7 @@ def build_graph(
     )
     workflow.add_edge("tools", "agent")
     workflow.add_edge("formatter", END)
-    return workflow.compile()
+    return workflow.compile(checkpointer=checkpointer)
 
 
 def _initial_state(
@@ -557,9 +581,17 @@ def _initial_state(
     test_id: str,
     started_at: float,
     clock: Callable[[], float],
+    *,
+    agent_name: str | None = None,
+    system_prompt: str | None = None,
 ) -> AgentState:
+    messages = build_finance_messages(query)
+    if system_prompt:
+        messages[0] = SystemMessage(
+            content=f"{messages[0].content}\n\n{system_prompt}"
+        )
     return {
-        "messages": build_finance_messages(query),
+        "messages": messages,
         "step_count": 0,
         "started_at": started_at,
         "max_steps": config.max_steps,
@@ -575,6 +607,7 @@ def _initial_state(
         "query": query,
         "clock": clock,
         "event_clock": time.perf_counter,
+        **({"agent_name": agent_name} if agent_name is not None else {}),
     }
 
 
@@ -586,6 +619,7 @@ def _append_runtime_event(
     duration_ms: float,
     status: RunStatus,
     stop_reason: str | None,
+    agent_name: str | None = None,
 ) -> list[dict[str, Any]]:
     if any(event.get("node_name") == "runtime" for event in trajectory):
         return trajectory
@@ -604,6 +638,7 @@ def _append_runtime_event(
             duration_ms=duration_ms,
             status=status,
             stop_reason=stop_reason,
+            agent_name=agent_name,
         ),
     ]
 
@@ -631,6 +666,7 @@ def _result_from_state(
         duration_ms=elapsed_ms,
         status=status,
         stop_reason=stop_reason,
+        agent_name=state.get("agent_name"),
     )
     return {
         "test_id": test_id,
@@ -653,6 +689,7 @@ def _fallback_error_result(
     test_id: str,
     started_at: float,
     clock: Callable[[], float],
+    agent_name: str | None = None,
 ) -> dict[str, Any]:
     error_message = f"{type(error).__name__}: {error}"
     elapsed_ms = round(max(0.0, (clock() - started_at) * 1000), 3)
@@ -663,6 +700,7 @@ def _fallback_error_result(
         duration_ms=elapsed_ms,
         status="error",
         stop_reason="error",
+        agent_name=agent_name,
     )
     return {
         "test_id": test_id,
@@ -686,12 +724,24 @@ def run_query(
     test_id: str,
     *,
     clock: Callable[[], float] = time.monotonic,
+    agent_name: str | None = None,
+    system_prompt: str | None = None,
 ) -> dict[str, Any]:
     started_at = clock()
     try:
         final_state = graph.invoke(
-            _initial_state(query, config, test_id, started_at, clock)
+            _initial_state(
+                query,
+                config,
+                test_id,
+                started_at,
+                clock,
+                agent_name=agent_name,
+                system_prompt=system_prompt,
+            )
         )
     except Exception as error:
-        return _fallback_error_result(error, query, test_id, started_at, clock)
+        return _fallback_error_result(
+            error, query, test_id, started_at, clock, agent_name=agent_name
+        )
     return _result_from_state(final_state, query, test_id, started_at, clock)

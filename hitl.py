@@ -9,15 +9,24 @@ from langgraph.types import Command
 
 
 def _interrupt_value(state: Any) -> dict[str, Any] | None:
-    if state.next and state.tasks and state.tasks[0].interrupts:
-        return state.tasks[0].interrupts[0].value
+    for task in getattr(state, "tasks", ()):
+        if task.interrupts:
+            return task.interrupts[0].value
+        child_state = task.state
+        if child_state is not None and hasattr(child_state, "tasks"):
+            interrupt_value = _interrupt_value(child_state)
+            if interrupt_value is not None:
+                return interrupt_value
+
     if state.next == ("risky_action",):
         pending_risk = state.values.get("pending_risk")
         if pending_risk is not None:
             return {
-                "action": pending_risk["name"],
+                "tool_name": pending_risk["name"],
+                "name": pending_risk["name"],
                 "args": pending_risk.get("args", {}),
                 "call_id": pending_risk.get("call_id"),
+                "agent_name": pending_risk.get("agent_name"),
             }
     return None
 
@@ -30,6 +39,9 @@ def run_hitl_cycle(
 ) -> dict[str, Any]:
     """Виконує запуск графа з підтримкою перехоплення та резолву interrupt.
 
+    Виявляє interrupts у вкладених підграфах і повертає завершений checkpoint
+    повторно без повторного запуску тієї самої дії.
+
     Якщо під час виконання виникає interrupt:
     1. Витягує параметри ризикової дії.
     2. Викликає `decision_handler(interrupt_data)` (якщо передано) або повертає поточний стан.
@@ -38,7 +50,7 @@ def run_hitl_cycle(
     """
     config = {"configurable": {"thread_id": thread_id}}
 
-    state = graph.get_state(config)
+    state = graph.get_state(config, subgraphs=True)
     interrupt_val = _interrupt_value(state)
     # Якщо граф уже зупинений на interrupt
     if interrupt_val is not None:
@@ -46,6 +58,8 @@ def run_hitl_cycle(
             decision = decision_handler(interrupt_val)
             return graph.invoke(Command(resume=decision), config=config)
         return {"status": "interrupted", "interrupt": interrupt_val, "state": state}
+    if not state.next and state.values.get("completed", False):
+        return dict(state.values)
 
     # Початковий запуск
     result = graph.invoke(
@@ -53,7 +67,7 @@ def run_hitl_cycle(
         config=config,
     )
 
-    state = graph.get_state(config)
+    state = graph.get_state(config, subgraphs=True)
     interrupt_val = _interrupt_value(state)
     if interrupt_val is not None:
         if decision_handler:

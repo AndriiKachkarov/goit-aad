@@ -1,10 +1,13 @@
 import pytest
+from langchain_core.runnables import RunnableLambda
+from langchain_google_genai.chat_models import GoogleRateLimitError
 
 from safety import (
     RunConfig,
     canonicalize_tool_call,
     is_timed_out,
     update_repeat_guard,
+    with_gemini_rate_limit_retry,
 )
 
 
@@ -52,6 +55,41 @@ def test_run_config_has_practical_task_defaults() -> None:
     }
 
 
-def test_run_config_rejects_invalid_limits() -> None:
+@pytest.mark.parametrize(
+    ("field", "value"),
+    (
+        ("max_steps", 0),
+        ("timeout_seconds", 0),
+        ("loop_threshold", 2),
+    ),
+)
+def test_run_config_rejects_invalid_limits(
+    field: str,
+    value: int,
+) -> None:
     with pytest.raises(ValueError):
-        RunConfig(max_steps=0)
+        RunConfig(**{field: value})
+
+
+def test_gemini_rate_limit_retry_retries_once_after_one_minute(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    attempts = 0
+    sleeps: list[float] = []
+
+    def flaky_runnable(value: str) -> str:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise GoogleRateLimitError("rate limited")
+        return f"{value} succeeded"
+
+    def record_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("tenacity.nap.time.sleep", record_sleep)
+    wrapped = with_gemini_rate_limit_retry(RunnableLambda(flaky_runnable))
+
+    assert wrapped.invoke("request") == "request succeeded"
+    assert attempts == 2
+    assert sleeps == [60.0]
