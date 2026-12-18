@@ -37,12 +37,28 @@ def load_provider_config(
     return ProviderConfig(model=model, api_key=SecretStr(api_key))
 
 
+def build_gemini_judge_model(config: ProviderConfig) -> Runnable:
+    """Створює read-only structured model для post-run оцінювання відповіді."""
+    from live_judge import JudgeVerdict
+
+    base_chat = ChatGoogleGenerativeAI(
+        model=config.model,
+        google_api_key=config.api_key.get_secret_value(),
+        temperature=0,
+        retries=1,
+    )
+    return with_gemini_rate_limit_retry(
+        base_chat.with_structured_output(JudgeVerdict)
+    )
+
+
 def build_gemini_plan_execute_models(config: ProviderConfig):
     """Створює моделі для вузлів Plan-and-Execute агента."""
     base_chat = ChatGoogleGenerativeAI(
         model=config.model,
         google_api_key=config.api_key.get_secret_value(),
         temperature=0,
+        retries=1,
     )
 
     planner_llm = with_gemini_rate_limit_retry(
@@ -68,6 +84,7 @@ def build_gemini_react_models(config: ProviderConfig) -> tuple[Runnable, Runnabl
         model=config.model,
         google_api_key=config.api_key.get_secret_value(),
         temperature=0,
+        retries=1,
     )
     agent_model = with_gemini_rate_limit_retry(
         base_chat.bind_tools(REACT_TOOLS)
@@ -101,6 +118,7 @@ def build_gemini_mas_models(config: ProviderConfig) -> MASModels:
         model=config.model,
         google_api_key=config.api_key.get_secret_value(),
         temperature=0,
+        retries=1,
     )
     router = with_gemini_rate_limit_retry(
         base_chat.with_structured_output(RouteDecision)

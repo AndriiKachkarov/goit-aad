@@ -1,23 +1,33 @@
 import asyncio
 import json
 
-import pytest
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp import Client
+from mcp.types import CallToolResult, TextContent, TextResourceContents
 
 from mcp_server import mcp
 from tools import TRANSACTIONS
 
 
-async def _call_tool(name: str, arguments: dict[str, object]) -> dict[str, object]:
-    result = await mcp.call_tool(name, arguments)
-    content = result[0] if isinstance(result, tuple) else result
-    text = content[0].text
-    return json.loads(text)
+async def _call_tool(name: str, arguments: dict[str, object]) -> CallToolResult:
+    async with Client(mcp) as client:
+        return await client.call_tool(name, arguments)
+
+
+def _tool_text(result: CallToolResult) -> str:
+    (content,) = result.content
+    assert isinstance(content, TextContent)
+    return content.text
+
+
+def _tool_data(result: CallToolResult) -> dict[str, object]:
+    assert not result.is_error
+    return json.loads(_tool_text(result))
 
 
 def test_lists_four_tools() -> None:
     async def check() -> set[str]:
-        return {tool.name for tool in await mcp.list_tools()}
+        async with Client(mcp) as client:
+            return {tool.name for tool in (await client.list_tools()).tools}
 
     assert asyncio.run(check()) == {
         "query_transactions",
@@ -28,7 +38,7 @@ def test_lists_four_tools() -> None:
 
 
 def test_query_products_in_october() -> None:
-    result = asyncio.run(
+    response = asyncio.run(
         _call_tool(
             "query_transactions",
             {
@@ -38,6 +48,7 @@ def test_query_products_in_october() -> None:
             },
         )
     )
+    result = _tool_data(response)
 
     assert result["status"] == "success"
     assert result["data"]["total"] == 3800.0
@@ -45,30 +56,32 @@ def test_query_products_in_october() -> None:
 
 
 def test_summarizes_october() -> None:
-    result = asyncio.run(
+    response = asyncio.run(
         _call_tool(
             "summarize_spending",
             {"start_date": "2026-10-01", "end_date": "2026-10-31"},
         )
     )
+    result = _tool_data(response)
 
     assert result["status"] == "success"
     assert result["data"]["total"] == 8000.0
 
 
 def test_rejects_reversed_dates() -> None:
-    with pytest.raises(ToolError, match="пізнішою"):
-        asyncio.run(
-            _call_tool(
-                "query_transactions",
-                {"start_date": "2026-11-01", "end_date": "2026-10-01"},
-            )
+    result = asyncio.run(
+        _call_tool(
+            "query_transactions",
+            {"start_date": "2026-11-01", "end_date": "2026-10-01"},
         )
+    )
+    assert result.is_error
+    assert "пізнішою" in _tool_text(result)
 
 
 def test_transfer_is_simulated() -> None:
     fixture_before = [transaction.copy() for transaction in TRANSACTIONS]
-    result = asyncio.run(
+    response = asyncio.run(
         _call_tool(
             "transfer_to_savings",
             {
@@ -78,6 +91,7 @@ def test_transfer_is_simulated() -> None:
             },
         )
     )
+    result = _tool_data(response)
 
     assert result["status"] == "success"
     assert result["data"]["simulated"] is True
@@ -86,42 +100,47 @@ def test_transfer_is_simulated() -> None:
 
 
 def test_rejects_nonpositive_transfer() -> None:
-    with pytest.raises(ToolError, match="greater than 0"):
-        asyncio.run(
-            _call_tool(
-                "transfer_to_savings",
-                {
-                    "amount": 0.0,
-                    "destination_account": "Резерв",
-                    "reason": "Тестова симуляція",
-                },
-            )
+    result = asyncio.run(
+        _call_tool(
+            "transfer_to_savings",
+            {
+                "amount": 0.0,
+                "destination_account": "Резерв",
+                "reason": "Тестова симуляція",
+            },
         )
+    )
+    assert result.is_error
+    assert "greater than 0" in _tool_text(result)
 
 
 def test_lists_and_reads_budget_rules() -> None:
-    async def check() -> tuple[list[object], object]:
-        resources = await mcp.list_resources()
-        content = await mcp.read_resource("finance://budget-rules")
-        return resources, content
+    async def check() -> tuple[set[str], str]:
+        async with Client(mcp) as client:
+            listed = await client.list_resources()
+            result = await client.read_resource("finance://budget-rules")
+        (content,) = result.contents
+        assert isinstance(content, TextResourceContents)
+        return {resource.uri for resource in listed.resources}, content.text
 
     resources, content = asyncio.run(check())
-
-    assert any(str(resource.uri) == "finance://budget-rules" for resource in resources)
-    assert "50/30/20" in str(content)
+    assert "finance://budget-rules" in resources
+    assert "50/30/20" in content
 
 
 def test_lists_and_renders_budget_review() -> None:
-    async def check() -> tuple[list[object], object]:
-        prompts = await mcp.list_prompts()
-        rendered = await mcp.get_prompt(
-            "budget_review",
-            {"period": "2026-10", "focus": "Продукти"},
-        )
-        return prompts, rendered
+    async def check() -> tuple[set[str], str]:
+        async with Client(mcp) as client:
+            listed = await client.list_prompts()
+            rendered = await client.get_prompt(
+                "budget_review",
+                {"period": "2026-10", "focus": "Продукти"},
+            )
+        (message,) = rendered.messages
+        assert isinstance(message.content, TextContent)
+        return {prompt.name for prompt in listed.prompts}, message.content.text
 
     prompts, rendered = asyncio.run(check())
-
-    assert "budget_review" in {prompt.name for prompt in prompts}
-    assert "2026-10" in str(rendered)
-    assert "Продукти" in str(rendered)
+    assert "budget_review" in prompts
+    assert "2026-10" in rendered
+    assert "Продукти" in rendered

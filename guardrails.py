@@ -43,6 +43,7 @@ TOOL_PERMISSIONS = {
         {
             "check_budget_status",
             "summarize_spending",
+            "propose_transfer_to_savings",
         }
     ),
     "tech": frozenset(

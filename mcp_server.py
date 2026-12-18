@@ -7,8 +7,9 @@ from datetime import date
 from typing import TypeVar
 
 from langchain_core.tools import BaseTool
-from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import BaseModel, ValidationError
 
 from tools_legacy import (
     CheckBudgetStatusInput,
@@ -29,7 +30,7 @@ from tools_legacy import (
     transfer_to_savings as transfer_to_savings_tool,
 )
 
-mcp = FastMCP(
+mcp = MCPServer(
     "personal-finance",
     instructions=(
         "Інструменти працюють лише із синтетичними локальними фінансовими "
@@ -46,7 +47,11 @@ def _invoke_domain_tool(
     arguments: dict[str, object],
 ) -> str:
     """Валідовує вхід і делегує обчислення наявному доменному tool."""
-    validated = schema.model_validate(arguments)
+    try:
+        validated = schema.model_validate(arguments)
+    except ValidationError as error:
+        details = error.errors(include_input=False, include_context=False)
+        raise ToolError("; ".join(detail["msg"] for detail in details)) from error
     return domain_tool.invoke(validated.model_dump(mode="json", exclude_none=True))
 
 
@@ -115,15 +120,16 @@ def transfer_to_savings(
     Сума має бути більшою за нуль. Це ризикова дія, яка у MAS виконується
     лише після окремого схвалення людини.
     """
-    validated = TransferToSavingsInput.model_validate(
-        {
-            "amount": amount,
-            "destination_account": destination_account,
-            "reason": reason,
-        }
-    )
     result = json.loads(
-        transfer_to_savings_tool.invoke(validated.model_dump(mode="json"))
+        _invoke_domain_tool(
+            TransferToSavingsInput,
+            transfer_to_savings_tool,
+            {
+                "amount": amount,
+                "destination_account": destination_account,
+                "reason": reason,
+            },
+        )
     )
     result["data"]["simulated"] = True
     return json.dumps(result, ensure_ascii=False)

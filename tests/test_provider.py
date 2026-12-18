@@ -7,6 +7,7 @@ from plan_execute import Plan, ReplanDecision
 from prompts import FINANCE_SYSTEM_PROMPT
 from provider import (
     build_gemini_mas_models,
+    build_gemini_plan_execute_models,
     build_gemini_react_models,
     load_provider_config,
 )
@@ -122,3 +123,38 @@ def test_build_gemini_mas_models_uses_structured_router(monkeypatch) -> None:
         ReplanDecision,
         AgentAnswer,
     ]
+
+
+def test_gemini_builders_disable_sdk_retries_for_outer_rate_limit_policy(
+    monkeypatch,
+) -> None:
+    constructor_kwargs = []
+
+    class FakeChat:
+        def __init__(self, **kwargs):
+            constructor_kwargs.append(kwargs)
+
+        def bind_tools(self, _tools):
+            return self
+
+        def with_structured_output(self, _schema):
+            return self
+
+        def with_retry(self, **_kwargs):
+            return self
+
+        def invoke(self, _payload):
+            return AgentAnswer(answer="Готово", confidence=1.0, sources=[])
+
+    monkeypatch.setattr(provider, "ChatGoogleGenerativeAI", FakeChat)
+    config = provider.ProviderConfig(
+        model="gemini-test",
+        api_key=SecretStr("secret"),
+    )
+
+    build_gemini_plan_execute_models(config)
+    build_gemini_react_models(config)
+    build_gemini_mas_models(config)
+
+    assert len(constructor_kwargs) == 3
+    assert all(kwargs["retries"] == 1 for kwargs in constructor_kwargs)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, TypeVar
@@ -102,3 +102,39 @@ def run_traced(
         return result
 
     return traced_operation(), trace_id
+
+
+async def run_traced_async(
+    name: str,
+    operation: Callable[[], Awaitable[T]],
+    *,
+    metadata: Mapping[str, Any] | None = None,
+    trace_output: Callable[[T], Any] | None = None,
+) -> tuple[T, str | None]:
+    settings = get_langsmith_settings()
+    if not settings.enabled:
+        return await operation(), None
+
+    trace_id: str | None = None
+    result_holder: list[T] = []
+
+    @traceable(
+        name=name,
+        project_name=settings.project,
+        metadata={
+            "data_classification": "synthetic",
+            **(dict(metadata) if metadata is not None else {}),
+        },
+    )
+    async def traced_operation() -> Any:
+        nonlocal trace_id
+        result = await operation()
+        result_holder.append(result)
+        run_tree = get_current_run_tree()
+        if run_tree is not None:
+            trace_id = str(run_tree.id)
+        return trace_output(result) if trace_output is not None else result
+
+    traced_operation_result = await traced_operation()
+    result = result_holder[0] if result_holder else traced_operation_result
+    return result, trace_id

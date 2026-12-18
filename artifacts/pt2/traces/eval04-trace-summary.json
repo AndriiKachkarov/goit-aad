@@ -1,0 +1,36 @@
+[
+  {
+    "framework": "langgraph",
+    "scenario_id": "EVAL-04",
+    "runtime_trace_id": "01a28120-2ba0-7354-8574-565b3b391310",
+    "judge_trace_id": "01a28120-7c19-7b43-a0ad-3c0d2f043e14",
+    "status": "completed",
+    "passed": true,
+    "agents_used": [
+      "supervisor",
+      "tech",
+      "researcher"
+    ],
+    "tools_called": [
+      "query_transactions",
+      "search_knowledge"
+    ]
+  },
+  {
+    "framework": "ag2",
+    "scenario_id": "EVAL-04",
+    "runtime_trace_id": "01a28121-e58d-7ed0-bfcc-40796df27e2b",
+    "judge_trace_id": "01a28122-2246-7c74-9c83-acb29d1e7081",
+    "status": "completed",
+    "passed": true,
+    "agents_used": [
+      "supervisor",
+      "tech",
+      "researcher"
+    ],
+    "tools_called": [
+      "query_transactions",
+      "search_knowledge"
+    ]
+  }
+]

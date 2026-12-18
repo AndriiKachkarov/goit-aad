@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal, TypedDict
@@ -49,13 +50,16 @@ ROLE_PROMPTS: dict[AgentRole, str] = {
     ),
     "tech": (
         "Ти аналітик транзакцій. Для сум і кількості операцій викликай "
-        "відповідний фінансовий tool; не вигадуй числа."
+        "відповідний фінансовий tool; не вигадуй числа. Для запиту про суму "
+        "конкретної категорії за період обов'язково викликай "
+        "`query_transactions`; не замінюй його `summarize_spending`."
     ),
     "researcher": (
         "Ти дослідник фінансових правил. Для кожного researcher-запиту "
         "обов'язково викликай search_knowledge хоча б один раз, навіть якщо "
         "tech уже передав контекст або готову відповідь. Сформуй відповідь "
-        "на основі знайденого документа."
+        "на основі знайденого документа. Сформуй короткий непорожній запит "
+        "для пошуку і явно використай повернений документ у відповіді."
     ),
     "general": (
         "Ти загальний помічник. Відповідай на привітання та ввічливо "
@@ -123,6 +127,9 @@ class MASState(TypedDict, total=False):
     pending_approval: dict[str, Any] | None
     status: str
     handoff_used: bool
+    handoff_count: int
+    verified_transaction_summary: dict[str, Any]
+    retrieved_documents: list[str]
     route_reasoning: str
     guarded_query: str
     checked_message_count: int
@@ -265,6 +272,23 @@ def _agent_result_text(result: Mapping[str, Any]) -> str:
     return answer
 
 
+def _tool_payloads(result: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    payloads: list[Mapping[str, Any]] = []
+    outputs = result.get("tool_outputs", [])
+    if not isinstance(outputs, Sequence) or isinstance(outputs, (str, bytes)):
+        return payloads
+    for output in outputs:
+        value: Any = output
+        if isinstance(output, str):
+            try:
+                value = json.loads(output)
+            except json.JSONDecodeError:
+                continue
+        if isinstance(value, Mapping) and isinstance(value.get("data"), Mapping):
+            payloads.append(value)
+    return payloads
+
+
 def build_mas_graph(
     models: MASModels,
     *,
@@ -369,10 +393,15 @@ def build_mas_graph(
         def role_node(state: MASState) -> dict[str, Any]:
             query = _latest_user_query(state)
             if role == "researcher" and state.get("handoff_used"):
-                financial_result = state.get("results", [""])[-1]
+                financial_result = state.get("verified_transaction_summary")
+                if not isinstance(financial_result, Mapping):
+                    raise RuntimeError(
+                        "Researcher handoff requires verified transaction facts."
+                    )
                 query = (
                     f"Довідкове продовження запиту: {query}\n"
-                    f"Фінансовий контекст: {financial_result}"
+                    "Перевірені факти транзакцій з MCP: "
+                    f"{json.dumps(financial_result, ensure_ascii=False)}"
                 )
             result = run_query(
                 react_graph,
@@ -394,7 +423,7 @@ def build_mas_graph(
             else:
                 answer = output_guardrail(_agent_result_text(result))[0]
                 status = str(result["status"])
-            return {
+            update: dict[str, Any] = {
                 "messages": [AIMessage(content=answer)],
                 "results": [answer],
                 "step_count": state.get("step_count", 0)
@@ -404,6 +433,29 @@ def build_mas_graph(
                 "completed": status == "completed",
                 "pending_approval": None,
             }
+            payloads = _tool_payloads(result)
+            if role == "tech":
+                transaction = next(
+                    (
+                        payload["data"]
+                        for payload in payloads
+                        if isinstance(payload["data"].get("total"), (int, float))
+                    ),
+                    None,
+                )
+                if isinstance(transaction, Mapping):
+                    update["verified_transaction_summary"] = redact_public_data(
+                        dict(transaction)
+                    )
+            if role == "researcher":
+                documents: list[str] = []
+                for payload in payloads:
+                    candidate = payload["data"].get("documents")
+                    if isinstance(candidate, list):
+                        documents.extend(str(document) for document in candidate)
+                if documents:
+                    update["retrieved_documents"] = list(dict.fromkeys(documents))
+            return update
 
         return role_node
 
@@ -421,11 +473,33 @@ def build_mas_graph(
             or state.get("status") != "completed"
             or state.get("handoff_used", False)
         ):
-            return {"completed": True, "status": state.get("status", "completed")}
+            status = state.get("status", "completed")
+            return {
+                "completed": status == "completed",
+                "status": status,
+            }
 
-        decision = _handoff_decision(
-            models.handoff_router.invoke(_route_prompt(state, handoff_check=True))
-        )
+        try:
+            decision = _handoff_decision(
+                models.handoff_router.invoke(_route_prompt(state, handoff_check=True))
+            )
+        except Exception as error:
+            message = (
+                "Handoff supervisor failed with "
+                f"{type(error).__name__}; researcher was not started."
+            )
+            event = _supervisor_event(
+                state,
+                agent_name="supervisor",
+                decision=None,
+                status="error",
+            )
+            return {
+                "completed": False,
+                "status": "error",
+                "results": [message],
+                "trajectory": [event],
+            }
         should_handoff = decision.handoff == "researcher"
         event = _supervisor_event(
             state,
@@ -436,6 +510,8 @@ def build_mas_graph(
         return {
             "current_agent": "researcher" if should_handoff else "tech",
             "handoff_used": should_handoff,
+            "handoff_count": int(state.get("handoff_count", 0))
+            + int(should_handoff),
             "completed": not should_handoff,
             "status": "running" if should_handoff else "completed",
             "trajectory": [event],

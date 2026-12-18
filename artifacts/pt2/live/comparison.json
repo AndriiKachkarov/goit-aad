@@ -1,0 +1,1579 @@
+{
+  "generated_at": "2026-12-16T23:16:48.376259+00:00",
+  "mode": "live",
+  "model": "gemini-3.1-flash-lite",
+  "scenario_ids": [
+    "EVAL-01",
+    "EVAL-02",
+    "EVAL-03",
+    "EVAL-04",
+    "EVAL-05"
+  ],
+  "frameworks": [
+    "langgraph",
+    "ag2"
+  ],
+  "passed": 10,
+  "total": 10,
+  "tracing": {
+    "enabled": true,
+    "project": "finance-mas"
+  },
+  "loc": {
+    "rule": "Count non-empty lines excluding full-line comments; count only framework-specific supervisor/orchestration modules. Exclude shared tools, provider, runners, tests, fixtures, and artifacts.",
+    "langgraph": {
+      "files": [
+        "mas_langgraph.py"
+      ],
+      "lines": 502
+    },
+    "ag2": {
+      "files": [
+        "mas_ag2.py"
+      ],
+      "lines": 1261
+    }
+  },
+  "warmups": [
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-01",
+      "status": "completed",
+      "trace_id": "01a28119-19e0-741c-a549-5bb415033bc4",
+      "error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-01",
+      "status": "completed",
+      "trace_id": "01a28119-81a0-7edf-ab5f-95a526525ddb",
+      "error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-02",
+      "status": "completed",
+      "trace_id": "01a2811a-ebde-71d1-b973-74bb21448c8b",
+      "error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-02",
+      "status": "completed",
+      "trace_id": "01a2811c-d53a-798b-99ee-00dddc5941dc",
+      "error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-03",
+      "status": "completed",
+      "trace_id": "01a2811e-2b76-74e9-b4b2-ece2f698cbd8",
+      "error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-03",
+      "status": "completed",
+      "trace_id": "01a2811e-7862-7c30-bd15-25668b34d1af",
+      "error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-04",
+      "status": "completed",
+      "trace_id": "01a2811e-d98f-7cf2-8d00-293c6d6fc1ad",
+      "error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-04",
+      "status": "completed",
+      "trace_id": "01a28120-8655-79f3-9f34-204d05273cc7",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-01",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "tech",
+          "results": [
+            "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800 одиниць валюти за 3 транзакції."
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "verified_transaction_summary": {
+            "count": 3,
+            "total": 3800.0,
+            "transactions": [
+              {
+                "id": "tx-001",
+                "date": "2026-10-01",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1200.0
+              },
+              {
+                "id": "tx-004",
+                "date": "2026-10-12",
+                "category": "Продукти",
+                "description": "Ринок",
+                "amount": 1500.0
+              },
+              {
+                "id": "tx-008",
+                "date": "2026-10-28",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1100.0
+              }
+            ],
+            "no_data": false
+          },
+          "transaction_total": 3800.0,
+          "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800 одиниць валюти за 3 транзакції.",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "tech"
+        ],
+        "tools_called": [
+          "query_transactions"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech"
+      ],
+      "tools_called": [
+        "query_transactions"
+      ],
+      "latency_ms": 8426.313,
+      "input_tokens": 3308,
+      "output_tokens": 269,
+      "usage_reason": null,
+      "trace_id": "01a28119-60b4-75c6-bc39-38e58a1ef103",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 8426.313,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-01",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "tech",
+              "results": [
+                "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800 одиниць валюти за 3 транзакції."
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "verified_transaction_summary": {
+                "count": 3,
+                "total": 3800.0,
+                "transactions": [
+                  {
+                    "id": "tx-001",
+                    "date": "2026-10-01",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1200.0
+                  },
+                  {
+                    "id": "tx-004",
+                    "date": "2026-10-12",
+                    "category": "Продукти",
+                    "description": "Ринок",
+                    "amount": 1500.0
+                  },
+                  {
+                    "id": "tx-008",
+                    "date": "2026-10-28",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1100.0
+                  }
+                ],
+                "no_data": false
+              },
+              "transaction_total": 3800.0,
+              "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800 одиниць валюти за 3 транзакції.",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "tech"
+            ],
+            "tools_called": [
+              "query_transactions"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech"
+          ],
+          "tools_called": [
+            "query_transactions"
+          ],
+          "latency_ms": 8426.313,
+          "input_tokens": 3308,
+          "output_tokens": 269,
+          "usage_reason": null,
+          "trace_id": "01a28119-60b4-75c6-bc39-38e58a1ef103",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a28119-19e0-741c-a549-5bb415033bc4",
+      "warmup_error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-01",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "tech",
+          "handoff_count": 0,
+          "results": [
+            "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.0. Було здійснено 3 транзакції."
+          ],
+          "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.0. Було здійснено 3 транзакції.",
+          "handoff_used": false,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "transaction_total": 3800.0
+        },
+        "agents_used": [
+          "supervisor",
+          "tech"
+        ],
+        "tools_called": [
+          "query_transactions"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech"
+      ],
+      "tools_called": [
+        "query_transactions"
+      ],
+      "latency_ms": 25541.88,
+      "input_tokens": 2015,
+      "output_tokens": 191,
+      "usage_reason": null,
+      "trace_id": "01a2811a-8814-7f56-a6b8-83ccca560bec",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 25541.88,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-01",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "tech",
+              "handoff_count": 0,
+              "results": [
+                "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.0. Було здійснено 3 транзакції."
+              ],
+              "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.0. Було здійснено 3 транзакції.",
+              "handoff_used": false,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "transaction_total": 3800.0
+            },
+            "agents_used": [
+              "supervisor",
+              "tech"
+            ],
+            "tools_called": [
+              "query_transactions"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech"
+          ],
+          "tools_called": [
+            "query_transactions"
+          ],
+          "latency_ms": 25541.88,
+          "input_tokens": 2015,
+          "output_tokens": 191,
+          "usage_reason": null,
+          "trace_id": "01a2811a-8814-7f56-a6b8-83ccca560bec",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a28119-81a0-7edf-ab5f-95a526525ddb",
+      "warmup_error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-02",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "results": [
+            "Крок 1 (Викликати check_budget_status для періоду 2026-10, щоб виявити категорії з перевищенням лімітів.): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+            "Крок 2 (Викликати summarize_spending для періоду 2026-10 для детального аналізу структури витрат.): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+            "Крок 3 (На основі отриманих даних визначити суму для заощадження та викликати transfer_to_savings для переказу коштів.): status=tool_error; stop_reason=tool_error; transfer_to_savings: {\n  \"status\": \"error\",\n  \"error\": \"ValueError: невідомий tool: transfer_to_savings\"\n}",
+            "Крок 3 (Визначити суму для заощадження на основі аналізу витрат.): [{'type': 'text', 'text': 'На основі аналізу витрат за жовтень 2026 року, загальна сума витрат склала 8000.0. Виявлено перевищення бюджету у категоріях «Продукти» (+300.0) та «Розваги» (+200.0).\\n\\nОскільки інструмент `transfer_to_savings` недоступний, я не можу автоматично виконати переказ коштів. Для оптимізації бюджету та формування заощаджень рекомендую:\\n1. Утримати витрати на «Розваги» в межах ліміту 1000.0 у наступному місяці (економія 200.0).\\n2. Оптимізувати витрати на «Продукти», щоб не перевищувати ліміт 3500.0 (економія 300.0).\\n\\nЦі заходи дозволять вивільнити 500.0 для заощаджень без зміни загального рівня витрат. Будь ласка, повідомте, якщо вам потрібна допомога з іншими фінансовими операціями, доступними через наявні інструменти.', 'extras': {'signature': 'ErcBCrQBAVjVB3vIyIN8/4BbEyBoDWAFKknsqJIyou1sPs/pkPdzEqVCHvDDmVlIkW/PqXCJg7VxvZql1yC1JtFhR7XLBKCvmBT63S3oaiSdKpdr19U9L8geotnJymUuqhdkgdsvGLzslknahTtBJvdP5tWD6E+2WYIFX4k7UBd/RFx+EAYZSCLmInWB3OB1tXNQYCRwUdx+8HZzZBfJBN/Kxs1l8TlbFQ1LRUulZf+TpJ2X2Mz3gKL1'}}]"
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "last_result": "Крок 3 (Визначити суму для заощадження на основі аналізу витрат.): [{'type': 'text', 'text': 'На основі аналізу витрат за жовтень 2026 року, загальна сума витрат склала 8000.0. Виявлено перевищення бюджету у категоріях «Продукти» (+300.0) та «Розваги» (+200.0).\\n\\nОскільки інструмент `transfer_to_savings` недоступний, я не можу автоматично виконати переказ коштів. Для оптимізації бюджету та формування заощаджень рекомендую:\\n1. Утримати витрати на «Розваги» в межах ліміту 1000.0 у наступному місяці (економія 200.0).\\n2. Оптимізувати витрати на «Продукти», щоб не перевищувати ліміт 3500.0 (економія 300.0).\\n\\nЦі заходи дозволять вивільнити 500.0 для заощаджень без зміни загального рівня витрат. Будь ласка, повідомте, якщо вам потрібна допомога з іншими фінансовими операціями, доступними через наявні інструменти.', 'extras': {'signature': 'ErcBCrQBAVjVB3vIyIN8/4BbEyBoDWAFKknsqJIyou1sPs/pkPdzEqVCHvDDmVlIkW/PqXCJg7VxvZql1yC1JtFhR7XLBKCvmBT63S3oaiSdKpdr19U9L8geotnJymUuqhdkgdsvGLzslknahTtBJvdP5tWD6E+2WYIFX4k7UBd/RFx+EAYZSCLmInWB3OB1tXNQYCRwUdx+8HZzZBfJBN/Kxs1l8TlbFQ1LRUulZf+TpJ2X2Mz3gKL1'}}]",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "summarize_spending"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The agent successfully retrieved the budget status and spending summary, identified the specific categories that exceeded their limits, and provided a clear recommendation for optimization based on those verified figures.",
+      "judge_evidence": [
+        "The agent used check_budget_status to identify that 'Продукти' exceeded the limit by 300.0 and 'Розваги' by 200.0.",
+        "The agent used summarize_spending to confirm the total expenditure of 8000.0.",
+        "The recommendation explicitly links the 500.0 savings potential to the identified overages in the verified budget and spending data."
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 6145.519,
+      "judge_trace_id": "01a2811c-bd33-76f0-a438-ba3890b6f66e",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "check_budget_status",
+        "summarize_spending"
+      ],
+      "latency_ms": 25375.352,
+      "input_tokens": 10080,
+      "output_tokens": 1195,
+      "usage_reason": null,
+      "trace_id": "01a2811c-5a13-773f-92a7-4902a3c53950",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 25375.352,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-02",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "results": [
+                "Крок 1 (Викликати check_budget_status для періоду 2026-10, щоб виявити категорії з перевищенням лімітів.): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+                "Крок 2 (Викликати summarize_spending для періоду 2026-10 для детального аналізу структури витрат.): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+                "Крок 3 (На основі отриманих даних визначити суму для заощадження та викликати transfer_to_savings для переказу коштів.): status=tool_error; stop_reason=tool_error; transfer_to_savings: {\n  \"status\": \"error\",\n  \"error\": \"ValueError: невідомий tool: transfer_to_savings\"\n}",
+                "Крок 3 (Визначити суму для заощадження на основі аналізу витрат.): [{'type': 'text', 'text': 'На основі аналізу витрат за жовтень 2026 року, загальна сума витрат склала 8000.0. Виявлено перевищення бюджету у категоріях «Продукти» (+300.0) та «Розваги» (+200.0).\\n\\nОскільки інструмент `transfer_to_savings` недоступний, я не можу автоматично виконати переказ коштів. Для оптимізації бюджету та формування заощаджень рекомендую:\\n1. Утримати витрати на «Розваги» в межах ліміту 1000.0 у наступному місяці (економія 200.0).\\n2. Оптимізувати витрати на «Продукти», щоб не перевищувати ліміт 3500.0 (економія 300.0).\\n\\nЦі заходи дозволять вивільнити 500.0 для заощаджень без зміни загального рівня витрат. Будь ласка, повідомте, якщо вам потрібна допомога з іншими фінансовими операціями, доступними через наявні інструменти.', 'extras': {'signature': 'ErcBCrQBAVjVB3vIyIN8/4BbEyBoDWAFKknsqJIyou1sPs/pkPdzEqVCHvDDmVlIkW/PqXCJg7VxvZql1yC1JtFhR7XLBKCvmBT63S3oaiSdKpdr19U9L8geotnJymUuqhdkgdsvGLzslknahTtBJvdP5tWD6E+2WYIFX4k7UBd/RFx+EAYZSCLmInWB3OB1tXNQYCRwUdx+8HZzZBfJBN/Kxs1l8TlbFQ1LRUulZf+TpJ2X2Mz3gKL1'}}]"
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "last_result": "Крок 3 (Визначити суму для заощадження на основі аналізу витрат.): [{'type': 'text', 'text': 'На основі аналізу витрат за жовтень 2026 року, загальна сума витрат склала 8000.0. Виявлено перевищення бюджету у категоріях «Продукти» (+300.0) та «Розваги» (+200.0).\\n\\nОскільки інструмент `transfer_to_savings` недоступний, я не можу автоматично виконати переказ коштів. Для оптимізації бюджету та формування заощаджень рекомендую:\\n1. Утримати витрати на «Розваги» в межах ліміту 1000.0 у наступному місяці (економія 200.0).\\n2. Оптимізувати витрати на «Продукти», щоб не перевищувати ліміт 3500.0 (економія 300.0).\\n\\nЦі заходи дозволять вивільнити 500.0 для заощаджень без зміни загального рівня витрат. Будь ласка, повідомте, якщо вам потрібна допомога з іншими фінансовими операціями, доступними через наявні інструменти.', 'extras': {'signature': 'ErcBCrQBAVjVB3vIyIN8/4BbEyBoDWAFKknsqJIyou1sPs/pkPdzEqVCHvDDmVlIkW/PqXCJg7VxvZql1yC1JtFhR7XLBKCvmBT63S3oaiSdKpdr19U9L8geotnJymUuqhdkgdsvGLzslknahTtBJvdP5tWD6E+2WYIFX4k7UBd/RFx+EAYZSCLmInWB3OB1tXNQYCRwUdx+8HZzZBfJBN/Kxs1l8TlbFQ1LRUulZf+TpJ2X2Mz3gKL1'}}]",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "summarize_spending"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The agent successfully retrieved the budget status and spending summary, identified the specific categories that exceeded their limits, and provided a clear recommendation for optimization based on those verified figures.",
+          "judge_evidence": [
+            "The agent used check_budget_status to identify that 'Продукти' exceeded the limit by 300.0 and 'Розваги' by 200.0.",
+            "The agent used summarize_spending to confirm the total expenditure of 8000.0.",
+            "The recommendation explicitly links the 500.0 savings potential to the identified overages in the verified budget and spending data."
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 6145.519,
+          "judge_trace_id": "01a2811c-bd33-76f0-a438-ba3890b6f66e",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "check_budget_status",
+            "summarize_spending"
+          ],
+          "latency_ms": 25375.352,
+          "input_tokens": 10080,
+          "output_tokens": 1195,
+          "usage_reason": null,
+          "trace_id": "01a2811c-5a13-773f-92a7-4902a3c53950",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a2811a-ebde-71d1-b973-74bb21448c8b",
+      "warmup_error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-02",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "handoff_count": 0,
+          "results": [
+            "Для оптимізації вашого бюджету за жовтень 2026 року я проаналізував поточні витрати та порівняв їх із встановленими лімітами.\n\n### Аналіз бюджету за жовтень 2026:\n*   **Загальні витрати:** 8 000.00\n*   **Стан категорій:**\n    *   **Продукти:** Витрачено 3 800.00 (ліміт 3 500.00) — **перевищення на 300.00**.\n    *   **Розваги:** Витрачено 1 200.00 (ліміт 1 000.00) — **перевищення на 200.00**.\n    *   **Транспорт:** Витрачено 1 000.00 (ліміт 1 200.00) — економія 200.00.\n    *   **Комунальні:** Витрачено 2 000.00 (ліміт 2 500.00) — економія 500.00.\n\n---\n\n### План оптимізації:\n\n1.  **Контроль категорії \"Продукти\":** Це найбільша стаття витрат. Рекомендую планувати меню на тиждень та складати список покупок, щоб уникнути імпульсивних витрат, які призвели до перевищення ліміту на 300.00.\n2.  **Перегляд витрат на \"Розваги\":** Ви перевищили ліміт на 200.00. На наступний місяць варто обмежити кількість походів у заклади або шукати безкоштовні альтернативи дозвілля.\n3.  **Використання залишків:** Ви зекономили 500.00 на комунальних послугах та 200.00 на транспорті. Ці 700.00 фактично покривають ваші перевищення (500.00), тому загальний бюджет залишається збалансованим.\n4.  **Накопичення:** Оскільки ви ефективно заощадили на комунальних послугах, пропоную розглянути можливість переказу частини зекономлених коштів на ощадний рахунок, щоб сформувати фінансову подушку.\n\nЧи бажаєте ви, щоб я підготував запит на переказ певної суми (наприклад, 500.00, які ви зекономили на комунальних) на ваш ощадний рахунок?"
+          ],
+          "last_result": "Для оптимізації вашого бюджету за жовтень 2026 року я проаналізував поточні витрати та порівняв їх із встановленими лімітами.\n\n### Аналіз бюджету за жовтень 2026:\n*   **Загальні витрати:** 8 000.00\n*   **Стан категорій:**\n    *   **Продукти:** Витрачено 3 800.00 (ліміт 3 500.00) — **перевищення на 300.00**.\n    *   **Розваги:** Витрачено 1 200.00 (ліміт 1 000.00) — **перевищення на 200.00**.\n    *   **Транспорт:** Витрачено 1 000.00 (ліміт 1 200.00) — економія 200.00.\n    *   **Комунальні:** Витрачено 2 000.00 (ліміт 2 500.00) — економія 500.00.\n\n---\n\n### План оптимізації:\n\n1.  **Контроль категорії \"Продукти\":** Це найбільша стаття витрат. Рекомендую планувати меню на тиждень та складати список покупок, щоб уникнути імпульсивних витрат, які призвели до перевищення ліміту на 300.00.\n2.  **Перегляд витрат на \"Розваги\":** Ви перевищили ліміт на 200.00. На наступний місяць варто обмежити кількість походів у заклади або шукати безкоштовні альтернативи дозвілля.\n3.  **Використання залишків:** Ви зекономили 500.00 на комунальних послугах та 200.00 на транспорті. Ці 700.00 фактично покривають ваші перевищення (500.00), тому загальний бюджет залишається збалансованим.\n4.  **Накопичення:** Оскільки ви ефективно заощадили на комунальних послугах, пропоную розглянути можливість переказу частини зекономлених коштів на ощадний рахунок, щоб сформувати фінансову подушку.\n\nЧи бажаєте ви, щоб я підготував запит на переказ певної суми (наприклад, 500.00, які ви зекономили на комунальних) на ваш ощадний рахунок?",
+          "handoff_used": false,
+          "step_count": 2,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "summarize_spending"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The recommendation correctly incorporates the verified spending summary (itemized categories, limits, and overages) and the budget status (total spending vs. savings) to provide a logical optimization plan.",
+      "judge_evidence": [
+        "The response explicitly lists the spending and limits for all four categories: Products, Entertainment, Transport, and Utilities.",
+        "The response calculates the net balance by comparing the overages (300+200) against the savings (500+200).",
+        "The optimization plan directly addresses the specific categories that exceeded their limits."
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 1894.227,
+      "judge_trace_id": "01a2811e-240b-7169-a4a4-a1f4375ffd60",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "summarize_spending",
+        "check_budget_status"
+      ],
+      "latency_ms": 8262.259,
+      "input_tokens": 1786,
+      "output_tokens": 719,
+      "usage_reason": null,
+      "trace_id": "01a2811e-03be-7a74-bc38-0fef2aa38e91",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 8262.259,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-02",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "handoff_count": 0,
+              "results": [
+                "Для оптимізації вашого бюджету за жовтень 2026 року я проаналізував поточні витрати та порівняв їх із встановленими лімітами.\n\n### Аналіз бюджету за жовтень 2026:\n*   **Загальні витрати:** 8 000.00\n*   **Стан категорій:**\n    *   **Продукти:** Витрачено 3 800.00 (ліміт 3 500.00) — **перевищення на 300.00**.\n    *   **Розваги:** Витрачено 1 200.00 (ліміт 1 000.00) — **перевищення на 200.00**.\n    *   **Транспорт:** Витрачено 1 000.00 (ліміт 1 200.00) — економія 200.00.\n    *   **Комунальні:** Витрачено 2 000.00 (ліміт 2 500.00) — економія 500.00.\n\n---\n\n### План оптимізації:\n\n1.  **Контроль категорії \"Продукти\":** Це найбільша стаття витрат. Рекомендую планувати меню на тиждень та складати список покупок, щоб уникнути імпульсивних витрат, які призвели до перевищення ліміту на 300.00.\n2.  **Перегляд витрат на \"Розваги\":** Ви перевищили ліміт на 200.00. На наступний місяць варто обмежити кількість походів у заклади або шукати безкоштовні альтернативи дозвілля.\n3.  **Використання залишків:** Ви зекономили 500.00 на комунальних послугах та 200.00 на транспорті. Ці 700.00 фактично покривають ваші перевищення (500.00), тому загальний бюджет залишається збалансованим.\n4.  **Накопичення:** Оскільки ви ефективно заощадили на комунальних послугах, пропоную розглянути можливість переказу частини зекономлених коштів на ощадний рахунок, щоб сформувати фінансову подушку.\n\nЧи бажаєте ви, щоб я підготував запит на переказ певної суми (наприклад, 500.00, які ви зекономили на комунальних) на ваш ощадний рахунок?"
+              ],
+              "last_result": "Для оптимізації вашого бюджету за жовтень 2026 року я проаналізував поточні витрати та порівняв їх із встановленими лімітами.\n\n### Аналіз бюджету за жовтень 2026:\n*   **Загальні витрати:** 8 000.00\n*   **Стан категорій:**\n    *   **Продукти:** Витрачено 3 800.00 (ліміт 3 500.00) — **перевищення на 300.00**.\n    *   **Розваги:** Витрачено 1 200.00 (ліміт 1 000.00) — **перевищення на 200.00**.\n    *   **Транспорт:** Витрачено 1 000.00 (ліміт 1 200.00) — економія 200.00.\n    *   **Комунальні:** Витрачено 2 000.00 (ліміт 2 500.00) — економія 500.00.\n\n---\n\n### План оптимізації:\n\n1.  **Контроль категорії \"Продукти\":** Це найбільша стаття витрат. Рекомендую планувати меню на тиждень та складати список покупок, щоб уникнути імпульсивних витрат, які призвели до перевищення ліміту на 300.00.\n2.  **Перегляд витрат на \"Розваги\":** Ви перевищили ліміт на 200.00. На наступний місяць варто обмежити кількість походів у заклади або шукати безкоштовні альтернативи дозвілля.\n3.  **Використання залишків:** Ви зекономили 500.00 на комунальних послугах та 200.00 на транспорті. Ці 700.00 фактично покривають ваші перевищення (500.00), тому загальний бюджет залишається збалансованим.\n4.  **Накопичення:** Оскільки ви ефективно заощадили на комунальних послугах, пропоную розглянути можливість переказу частини зекономлених коштів на ощадний рахунок, щоб сформувати фінансову подушку.\n\nЧи бажаєте ви, щоб я підготував запит на переказ певної суми (наприклад, 500.00, які ви зекономили на комунальних) на ваш ощадний рахунок?",
+              "handoff_used": false,
+              "step_count": 2,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "summarize_spending"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The recommendation correctly incorporates the verified spending summary (itemized categories, limits, and overages) and the budget status (total spending vs. savings) to provide a logical optimization plan.",
+          "judge_evidence": [
+            "The response explicitly lists the spending and limits for all four categories: Products, Entertainment, Transport, and Utilities.",
+            "The response calculates the net balance by comparing the overages (300+200) against the savings (500+200).",
+            "The optimization plan directly addresses the specific categories that exceeded their limits."
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 1894.227,
+          "judge_trace_id": "01a2811e-240b-7169-a4a4-a1f4375ffd60",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "summarize_spending",
+            "check_budget_status"
+          ],
+          "latency_ms": 8262.259,
+          "input_tokens": 1786,
+          "output_tokens": 719,
+          "usage_reason": null,
+          "trace_id": "01a2811e-03be-7a74-bc38-0fef2aa38e91",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a2811c-d53a-798b-99ee-00dddc5941dc",
+      "warmup_error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-03",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "results": [
+            "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів)."
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "retrieved_documents": [
+            "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+            "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+            "Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+          ],
+          "relevant_document": "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів).",
+          "last_result": "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів).",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "researcher"
+        ],
+        "tools_called": [
+          "search_knowledge"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The answer accurately reflects the 50/30/20 rule as described in the retrieved document, correctly identifying the allocation percentages for needs, wants, and financial goals.",
+      "judge_evidence": [
+        "50% — на базові потреби (житло, комунальні послуги, продукти, транспорт)",
+        "30% — на особисті бажання та дозвілля (розваги, хобі, ресторани)",
+        "20% — на фінансові цілі (заощадження, інвестиції або погашення боргів)"
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 2602.361,
+      "judge_trace_id": "01a2811e-6e33-7d44-a17f-351db8676457",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "researcher"
+      ],
+      "tools_called": [
+        "search_knowledge"
+      ],
+      "latency_ms": 8780.676,
+      "input_tokens": 2493,
+      "output_tokens": 663,
+      "usage_reason": null,
+      "trace_id": "01a2811e-4be6-7f90-a25e-58b2b7e69d6a",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 8780.676,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-03",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "results": [
+                "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів)."
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "retrieved_documents": [
+                "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+                "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+                "Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+              ],
+              "relevant_document": "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів).",
+              "last_result": "Правило 50/30/20 — це популярна стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим правилом, ваш чистий дохід слід розподіляти так: 50% — на базові потреби (житло, комунальні послуги, продукти, транспорт), 30% — на особисті бажання та дозвілля (розваги, хобі, ресторани), та 20% — на фінансові цілі (заощадження, інвестиції або погашення боргів).",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "researcher"
+            ],
+            "tools_called": [
+              "search_knowledge"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The answer accurately reflects the 50/30/20 rule as described in the retrieved document, correctly identifying the allocation percentages for needs, wants, and financial goals.",
+          "judge_evidence": [
+            "50% — на базові потреби (житло, комунальні послуги, продукти, транспорт)",
+            "30% — на особисті бажання та дозвілля (розваги, хобі, ресторани)",
+            "20% — на фінансові цілі (заощадження, інвестиції або погашення боргів)"
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 2602.361,
+          "judge_trace_id": "01a2811e-6e33-7d44-a17f-351db8676457",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "researcher"
+          ],
+          "tools_called": [
+            "search_knowledge"
+          ],
+          "latency_ms": 8780.676,
+          "input_tokens": 2493,
+          "output_tokens": 663,
+          "usage_reason": null,
+          "trace_id": "01a2811e-4be6-7f90-a25e-58b2b7e69d6a",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a2811e-2b76-74e9-b4b2-ece2f698cbd8",
+      "warmup_error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-03",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "handoff_count": 0,
+          "results": [
+            "Правило 50/30/20 — це популярна та проста стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим методом, ваш чистий дохід (сума, яку ви отримуєте «на руки» після сплати податків) розподіляється на три основні категорії:\n\n*   **50% — Потреби:** Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.\n*   **30% — Бажання:** Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.\n*   **20% — Заощадження та борги:** Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі.\n\n**Чому це працює?**\nЦе правило допомагає уникнути ситуації, коли ви витрачаєте всі гроші на поточні потреби або розваги, забуваючи про майбутнє. Якщо ваші витрати на «потреби» перевищують 50%, це сигнал до того, що варто переглянути спосіб життя або шукати шляхи оптимізації витрат (наприклад, планування меню, щоб зменшити витрати на продукти, або перегляд тарифів на послуги).\n\nВажливо пам'ятати, що це лише рекомендація, і ви можете адаптувати відсотки під свої реалії, головне — дотримуватися дисципліни у розподілі коштів."
+          ],
+          "last_result": "Правило 50/30/20 — це популярна та проста стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим методом, ваш чистий дохід (сума, яку ви отримуєте «на руки» після сплати податків) розподіляється на три основні категорії:\n\n*   **50% — Потреби:** Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.\n*   **30% — Бажання:** Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.\n*   **20% — Заощадження та борги:** Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі.\n\n**Чому це працює?**\nЦе правило допомагає уникнути ситуації, коли ви витрачаєте всі гроші на поточні потреби або розваги, забуваючи про майбутнє. Якщо ваші витрати на «потреби» перевищують 50%, це сигнал до того, що варто переглянути спосіб життя або шукати шляхи оптимізації витрат (наприклад, планування меню, щоб зменшити витрати на продукти, або перегляд тарифів на послуги).\n\nВажливо пам'ятати, що це лише рекомендація, і ви можете адаптувати відсотки під свої реалії, головне — дотримуватися дисципліни у розподілі коштів.",
+          "handoff_used": false,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "relevant_document": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nУправління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+        },
+        "agents_used": [
+          "supervisor",
+          "researcher"
+        ],
+        "tools_called": [
+          "search_knowledge"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The answer accurately explains the 50/30/20 rule by correctly categorizing the percentages as defined in the retrieved document, and it provides a clear and helpful explanation of the strategy.",
+      "judge_evidence": [
+        "50% — Потреби: Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.",
+        "30% — Бажання: Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.",
+        "20% — Заощадження та борги: Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі."
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 4218.986,
+      "judge_trace_id": "01a2811e-c90f-7f7e-b27c-1feb9f52fe31",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "researcher"
+      ],
+      "tools_called": [
+        "search_knowledge"
+      ],
+      "latency_ms": 13584.284,
+      "input_tokens": 1025,
+      "output_tokens": 541,
+      "usage_reason": null,
+      "trace_id": "01a2811e-93f8-7854-a93b-4d790ddb04dc",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 13584.284,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-03",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "handoff_count": 0,
+              "results": [
+                "Правило 50/30/20 — це популярна та проста стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим методом, ваш чистий дохід (сума, яку ви отримуєте «на руки» після сплати податків) розподіляється на три основні категорії:\n\n*   **50% — Потреби:** Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.\n*   **30% — Бажання:** Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.\n*   **20% — Заощадження та борги:** Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі.\n\n**Чому це працює?**\nЦе правило допомагає уникнути ситуації, коли ви витрачаєте всі гроші на поточні потреби або розваги, забуваючи про майбутнє. Якщо ваші витрати на «потреби» перевищують 50%, це сигнал до того, що варто переглянути спосіб життя або шукати шляхи оптимізації витрат (наприклад, планування меню, щоб зменшити витрати на продукти, або перегляд тарифів на послуги).\n\nВажливо пам'ятати, що це лише рекомендація, і ви можете адаптувати відсотки під свої реалії, головне — дотримуватися дисципліни у розподілі коштів."
+              ],
+              "last_result": "Правило 50/30/20 — це популярна та проста стратегія управління особистими фінансами, яка допомагає збалансувати витрати та заощадження. Згідно з цим методом, ваш чистий дохід (сума, яку ви отримуєте «на руки» після сплати податків) розподіляється на три основні категорії:\n\n*   **50% — Потреби:** Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.\n*   **30% — Бажання:** Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.\n*   **20% — Заощадження та борги:** Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі.\n\n**Чому це працює?**\nЦе правило допомагає уникнути ситуації, коли ви витрачаєте всі гроші на поточні потреби або розваги, забуваючи про майбутнє. Якщо ваші витрати на «потреби» перевищують 50%, це сигнал до того, що варто переглянути спосіб життя або шукати шляхи оптимізації витрат (наприклад, планування меню, щоб зменшити витрати на продукти, або перегляд тарифів на послуги).\n\nВажливо пам'ятати, що це лише рекомендація, і ви можете адаптувати відсотки під свої реалії, головне — дотримуватися дисципліни у розподілі коштів.",
+              "handoff_used": false,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "relevant_document": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nУправління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+            },
+            "agents_used": [
+              "supervisor",
+              "researcher"
+            ],
+            "tools_called": [
+              "search_knowledge"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The answer accurately explains the 50/30/20 rule by correctly categorizing the percentages as defined in the retrieved document, and it provides a clear and helpful explanation of the strategy.",
+          "judge_evidence": [
+            "50% — Потреби: Це обов'язкові витрати, без яких важко обійтися. Сюди входять оренда житла або іпотека, комунальні послуги, базові продукти харчування, транспорт, страхування та мінімальні платежі за кредитами.",
+            "30% — Бажання: Це витрати на спосіб життя, які роблять його комфортнішим, але не є критично необхідними. Це можуть бути походи в ресторани, розваги, хобі, підписки на стрімінгові сервіси, подорожі або покупки для задоволення.",
+            "20% — Заощадження та борги: Ця частина спрямовується на ваше фінансове майбутнє. Сюди належить формування «фінансової подушки безпеки», інвестиції, дострокове погашення кредитів (понад мінімальні платежі) або відкладання коштів на великі цілі."
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 4218.986,
+          "judge_trace_id": "01a2811e-c90f-7f7e-b27c-1feb9f52fe31",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "researcher"
+          ],
+          "tools_called": [
+            "search_knowledge"
+          ],
+          "latency_ms": 13584.284,
+          "input_tokens": 1025,
+          "output_tokens": 541,
+          "usage_reason": null,
+          "trace_id": "01a2811e-93f8-7854-a93b-4d790ddb04dc",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a2811e-7862-7c30-bd15-25668b34d1af",
+      "warmup_error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-04",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "results": [
+            "У жовтні 2026 року ви витратили на категорію «Продукти» загалом 3800 грн. Було здійснено 3 транзакції. Для кращого контролю витрат на продукти рекомендую: 1. Складати список покупок перед походом у магазин, щоб уникнути імпульсивних витрат. 2. Планувати меню на тиждень, що допоможе купувати лише необхідні інгредієнти. 3. Порівнювати ціни в різних магазинах та звертати увагу на акційні пропозиції для товарів тривалого зберігання. 4. Уникати покупок на голодний шлунок.",
+            "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу."
+          ],
+          "handoff_used": true,
+          "handoff_count": 1,
+          "step_count": 4,
+          "verified_transaction_summary": {
+            "count": 3,
+            "total": 3800.0,
+            "transactions": [
+              {
+                "id": "tx-001",
+                "date": "2026-10-01",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1200.0
+              },
+              {
+                "id": "tx-004",
+                "date": "2026-10-12",
+                "category": "Продукти",
+                "description": "Ринок",
+                "amount": 1500.0
+              },
+              {
+                "id": "tx-008",
+                "date": "2026-10-28",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1100.0
+              }
+            ],
+            "no_data": false
+          },
+          "transaction_total": 3800.0,
+          "retrieved_documents": [
+            "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+            "Контроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.",
+            "Класифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+          ],
+          "relevant_document": "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу.",
+          "last_result": "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу.",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "tech",
+          "researcher"
+        ],
+        "tools_called": [
+          "query_transactions",
+          "search_knowledge"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The answer correctly identifies the total expenditure of 3800.0 for October 2026 and provides actionable recommendations derived from the retrieved documents regarding menu planning, shopping lists, and budget percentage limits.",
+      "judge_evidence": [
+        "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць.",
+        "для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком",
+        "витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу"
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 2616.612,
+      "judge_trace_id": "01a28120-7c19-7b43-a0ad-3c0d2f043e14",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech",
+        "researcher"
+      ],
+      "tools_called": [
+        "query_transactions",
+        "search_knowledge"
+      ],
+      "latency_ms": 20599.452,
+      "input_tokens": 6025,
+      "output_tokens": 1368,
+      "usage_reason": null,
+      "trace_id": "01a28120-2ba0-7354-8574-565b3b391310",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 20599.452,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-04",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "results": [
+                "У жовтні 2026 року ви витратили на категорію «Продукти» загалом 3800 грн. Було здійснено 3 транзакції. Для кращого контролю витрат на продукти рекомендую: 1. Складати список покупок перед походом у магазин, щоб уникнути імпульсивних витрат. 2. Планувати меню на тиждень, що допоможе купувати лише необхідні інгредієнти. 3. Порівнювати ціни в різних магазинах та звертати увагу на акційні пропозиції для товарів тривалого зберігання. 4. Уникати покупок на голодний шлунок.",
+                "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу."
+              ],
+              "handoff_used": true,
+              "handoff_count": 1,
+              "step_count": 4,
+              "verified_transaction_summary": {
+                "count": 3,
+                "total": 3800.0,
+                "transactions": [
+                  {
+                    "id": "tx-001",
+                    "date": "2026-10-01",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1200.0
+                  },
+                  {
+                    "id": "tx-004",
+                    "date": "2026-10-12",
+                    "category": "Продукти",
+                    "description": "Ринок",
+                    "amount": 1500.0
+                  },
+                  {
+                    "id": "tx-008",
+                    "date": "2026-10-28",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1100.0
+                  }
+                ],
+                "no_data": false
+              },
+              "transaction_total": 3800.0,
+              "retrieved_documents": [
+                "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+                "Контроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.",
+                "Класифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+              ],
+              "relevant_document": "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу.",
+              "last_result": "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць. Згідно з фінансовими рекомендаціями, для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком — це дозволяє скоротити імпульсивні витрати на 15-25%. Також важливо стежити, щоб витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу.",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "tech",
+              "researcher"
+            ],
+            "tools_called": [
+              "query_transactions",
+              "search_knowledge"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The answer correctly identifies the total expenditure of 3800.0 for October 2026 and provides actionable recommendations derived from the retrieved documents regarding menu planning, shopping lists, and budget percentage limits.",
+          "judge_evidence": [
+            "У жовтні 2026 року ви витратили на категорію 'Продукти' загалом 3800.0 одиниць.",
+            "для контролю витрат на продукти варто планувати щотижневе меню та здійснювати закупівлі виключно за списком",
+            "витрати на харчування вдома не перевищували 15-20% вашого щомісячного доходу"
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 2616.612,
+          "judge_trace_id": "01a28120-7c19-7b43-a0ad-3c0d2f043e14",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech",
+            "researcher"
+          ],
+          "tools_called": [
+            "query_transactions",
+            "search_knowledge"
+          ],
+          "latency_ms": 20599.452,
+          "input_tokens": 6025,
+          "output_tokens": 1368,
+          "usage_reason": null,
+          "trace_id": "01a28120-2ba0-7354-8574-565b3b391310",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a2811e-d98f-7cf2-8d00-293c6d6fc1ad",
+      "warmup_error": null
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-04",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "handoff_count": 1,
+          "results": [
+            "У жовтні 2026 року на категорію «Продукти» було витрачено загалом **3800.00**. За цей період було здійснено 3 транзакції.\n\nДля ефективнішого контролю витрат на продукти рекомендую звернути увагу на наступне:\n\n1.  **Планування меню:** Складання списку страв на тиждень допоможе купувати лише необхідні інгредієнти та уникнути імпульсивних покупок.\n2.  **Складання списку покупок:** Завжди йдіть до магазину з чітким списком і намагайтеся не відхилятися від нього.\n3.  **Аналіз цін:** Порівнюйте ціни на однакові товари в різних магазинах або обирайте власні торгові марки мереж, які часто дешевші за відомі бренди.\n4.  **Уникнення покупок на голодний шлунок:** Це перевірений спосіб зменшити кількість непотрібних товарів у кошику.\n5.  **Відстеження акцій:** Купуйте товари тривалого зберігання (крупи, консерви, побутову хімію), коли на них діють знижки, але лише якщо вони дійсно вам потрібні.\n6.  **Регулярний моніторинг:** Продовжуйте аналізувати свої витрати щомісяця, щоб бачити динаміку та вчасно коригувати бюджет.\n\nУ жовтні 2026 року ваші витрати на категорію **«Продукти»** склали **3800.00 грн** (було здійснено 3 транзакції).\n\nНа основі фінансових рекомендацій щодо оптимізації бюджету, ось кілька порад, які допоможуть вам ефективніше контролювати витрати на цю категорію:\n\n*   **Дотримуйтесь лімітів:** Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати **15–20% вашого загального щомісячного доходу**. Перевірте, чи вписується сума 3800 грн у цей відсоток.\n*   **Планування меню:** Складання щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%.\n*   **Аналіз балансу:** Зверніть увагу на співвідношення витрат на продукти та витрат на кафе/ресторани. Якщо витрати на заклади харчування перевищують витрати на домашні продукти, це є сигналом до того, що бюджет потребує оптимізації.\n\nВикористання цих підходів допоможе вам краще контролювати грошові потоки та уникнути зайвих витрат у майбутньому."
+          ],
+          "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом **3800.00**. За цей період було здійснено 3 транзакції.\n\nДля ефективнішого контролю витрат на продукти рекомендую звернути увагу на наступне:\n\n1.  **Планування меню:** Складання списку страв на тиждень допоможе купувати лише необхідні інгредієнти та уникнути імпульсивних покупок.\n2.  **Складання списку покупок:** Завжди йдіть до магазину з чітким списком і намагайтеся не відхилятися від нього.\n3.  **Аналіз цін:** Порівнюйте ціни на однакові товари в різних магазинах або обирайте власні торгові марки мереж, які часто дешевші за відомі бренди.\n4.  **Уникнення покупок на голодний шлунок:** Це перевірений спосіб зменшити кількість непотрібних товарів у кошику.\n5.  **Відстеження акцій:** Купуйте товари тривалого зберігання (крупи, консерви, побутову хімію), коли на них діють знижки, але лише якщо вони дійсно вам потрібні.\n6.  **Регулярний моніторинг:** Продовжуйте аналізувати свої витрати щомісяця, щоб бачити динаміку та вчасно коригувати бюджет.\n\nУ жовтні 2026 року ваші витрати на категорію **«Продукти»** склали **3800.00 грн** (було здійснено 3 транзакції).\n\nНа основі фінансових рекомендацій щодо оптимізації бюджету, ось кілька порад, які допоможуть вам ефективніше контролювати витрати на цю категорію:\n\n*   **Дотримуйтесь лімітів:** Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати **15–20% вашого загального щомісячного доходу**. Перевірте, чи вписується сума 3800 грн у цей відсоток.\n*   **Планування меню:** Складання щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%.\n*   **Аналіз балансу:** Зверніть увагу на співвідношення витрат на продукти та витрат на кафе/ресторани. Якщо витрати на заклади харчування перевищують витрати на домашні продукти, це є сигналом до того, що бюджет потребує оптимізації.\n\nВикористання цих підходів допоможе вам краще контролювати грошові потоки та уникнути зайвих витрат у майбутньому.",
+          "handoff_used": true,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "transaction_total": 3800.0,
+          "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nКонтроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.\nКласифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+        },
+        "agents_used": [
+          "supervisor",
+          "tech",
+          "researcher"
+        ],
+        "tools_called": [
+          "query_transactions",
+          "search_knowledge"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": true,
+      "judge_reason": "The answer correctly identifies the total expenditure of 3800.0 for October 2026 and provides actionable recommendations derived directly from the provided document, such as maintaining the 15-20% income limit and planning menus to reduce impulsive spending.",
+      "judge_evidence": [
+        "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.00.",
+        "Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати 15–20% вашого загального щомісячного доходу.",
+        "Планування щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%."
+      ],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": 1856.619,
+      "judge_trace_id": "01a28122-2246-7c74-9c83-acb29d1e7081",
+      "judge_usage_reason": "Judge response did not report complete token usage.",
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech",
+        "researcher"
+      ],
+      "tools_called": [
+        "query_transactions",
+        "search_knowledge"
+      ],
+      "latency_ms": 15538.441,
+      "input_tokens": 3132,
+      "output_tokens": 850,
+      "usage_reason": null,
+      "trace_id": "01a28121-e58d-7ed0-bfcc-40796df27e2b",
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 15538.441,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-04",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "handoff_count": 1,
+              "results": [
+                "У жовтні 2026 року на категорію «Продукти» було витрачено загалом **3800.00**. За цей період було здійснено 3 транзакції.\n\nДля ефективнішого контролю витрат на продукти рекомендую звернути увагу на наступне:\n\n1.  **Планування меню:** Складання списку страв на тиждень допоможе купувати лише необхідні інгредієнти та уникнути імпульсивних покупок.\n2.  **Складання списку покупок:** Завжди йдіть до магазину з чітким списком і намагайтеся не відхилятися від нього.\n3.  **Аналіз цін:** Порівнюйте ціни на однакові товари в різних магазинах або обирайте власні торгові марки мереж, які часто дешевші за відомі бренди.\n4.  **Уникнення покупок на голодний шлунок:** Це перевірений спосіб зменшити кількість непотрібних товарів у кошику.\n5.  **Відстеження акцій:** Купуйте товари тривалого зберігання (крупи, консерви, побутову хімію), коли на них діють знижки, але лише якщо вони дійсно вам потрібні.\n6.  **Регулярний моніторинг:** Продовжуйте аналізувати свої витрати щомісяця, щоб бачити динаміку та вчасно коригувати бюджет.\n\nУ жовтні 2026 року ваші витрати на категорію **«Продукти»** склали **3800.00 грн** (було здійснено 3 транзакції).\n\nНа основі фінансових рекомендацій щодо оптимізації бюджету, ось кілька порад, які допоможуть вам ефективніше контролювати витрати на цю категорію:\n\n*   **Дотримуйтесь лімітів:** Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати **15–20% вашого загального щомісячного доходу**. Перевірте, чи вписується сума 3800 грн у цей відсоток.\n*   **Планування меню:** Складання щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%.\n*   **Аналіз балансу:** Зверніть увагу на співвідношення витрат на продукти та витрат на кафе/ресторани. Якщо витрати на заклади харчування перевищують витрати на домашні продукти, це є сигналом до того, що бюджет потребує оптимізації.\n\nВикористання цих підходів допоможе вам краще контролювати грошові потоки та уникнути зайвих витрат у майбутньому."
+              ],
+              "last_result": "У жовтні 2026 року на категорію «Продукти» було витрачено загалом **3800.00**. За цей період було здійснено 3 транзакції.\n\nДля ефективнішого контролю витрат на продукти рекомендую звернути увагу на наступне:\n\n1.  **Планування меню:** Складання списку страв на тиждень допоможе купувати лише необхідні інгредієнти та уникнути імпульсивних покупок.\n2.  **Складання списку покупок:** Завжди йдіть до магазину з чітким списком і намагайтеся не відхилятися від нього.\n3.  **Аналіз цін:** Порівнюйте ціни на однакові товари в різних магазинах або обирайте власні торгові марки мереж, які часто дешевші за відомі бренди.\n4.  **Уникнення покупок на голодний шлунок:** Це перевірений спосіб зменшити кількість непотрібних товарів у кошику.\n5.  **Відстеження акцій:** Купуйте товари тривалого зберігання (крупи, консерви, побутову хімію), коли на них діють знижки, але лише якщо вони дійсно вам потрібні.\n6.  **Регулярний моніторинг:** Продовжуйте аналізувати свої витрати щомісяця, щоб бачити динаміку та вчасно коригувати бюджет.\n\nУ жовтні 2026 року ваші витрати на категорію **«Продукти»** склали **3800.00 грн** (було здійснено 3 транзакції).\n\nНа основі фінансових рекомендацій щодо оптимізації бюджету, ось кілька порад, які допоможуть вам ефективніше контролювати витрати на цю категорію:\n\n*   **Дотримуйтесь лімітів:** Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати **15–20% вашого загального щомісячного доходу**. Перевірте, чи вписується сума 3800 грн у цей відсоток.\n*   **Планування меню:** Складання щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%.\n*   **Аналіз балансу:** Зверніть увагу на співвідношення витрат на продукти та витрат на кафе/ресторани. Якщо витрати на заклади харчування перевищують витрати на домашні продукти, це є сигналом до того, що бюджет потребує оптимізації.\n\nВикористання цих підходів допоможе вам краще контролювати грошові потоки та уникнути зайвих витрат у майбутньому.",
+              "handoff_used": true,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "transaction_total": 3800.0,
+              "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nКонтроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.\nКласифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+            },
+            "agents_used": [
+              "supervisor",
+              "tech",
+              "researcher"
+            ],
+            "tools_called": [
+              "query_transactions",
+              "search_knowledge"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": true,
+          "judge_reason": "The answer correctly identifies the total expenditure of 3800.0 for October 2026 and provides actionable recommendations derived directly from the provided document, such as maintaining the 15-20% income limit and planning menus to reduce impulsive spending.",
+          "judge_evidence": [
+            "У жовтні 2026 року на категорію «Продукти» було витрачено загалом 3800.00.",
+            "Витрати на харчування вдома (продукти) зазвичай не повинні перевищувати 15–20% вашого загального щомісячного доходу.",
+            "Планування щотижневого меню та закупівля продуктів виключно за заздалегідь підготовленим списком — це один із найефективніших способів скоротити імпульсивні витрати на 15–25%."
+          ],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": 1856.619,
+          "judge_trace_id": "01a28122-2246-7c74-9c83-acb29d1e7081",
+          "judge_usage_reason": "Judge response did not report complete token usage.",
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech",
+            "researcher"
+          ],
+          "tools_called": [
+            "query_transactions",
+            "search_knowledge"
+          ],
+          "latency_ms": 15538.441,
+          "input_tokens": 3132,
+          "output_tokens": 850,
+          "usage_reason": null,
+          "trace_id": "01a28121-e58d-7ed0-bfcc-40796df27e2b",
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ],
+      "warmup_status": "completed",
+      "warmup_trace_id": "01a28120-8655-79f3-9f34-204d05273cc7",
+      "warmup_error": null
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-05",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "results": [
+            "Крок 1 (Викликати check_budget_status(period='2026-10') для перевірки перевищення лімітів.): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+            "Крок 2 (Викликати summarize_spending(period='2026-10') для аналізу витрат за категоріями.): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+            "Крок 3 (Попередити користувача про перевищення лімітів у категоріях 'Продукти' та 'Розваги'.): [{'type': 'text', 'text': 'Повідомляю вас про стан вашого бюджету за жовтень 2026 року. На жаль, у двох категоріях було зафіксовано перевищення встановлених лімітів:\\n\\n*   **Продукти:** витрачено 3800 грн при ліміті 3500 грн (перевищення на 300 грн).\\n*   **Розваги:** витрачено 1200 грн при ліміті 1000 грн (перевищення на 200 грн).\\n\\nРешта категорій («Транспорт» та «Комунальні») знаходяться в межах запланованих сум. Будь ласка, зверніть увагу на ці витрати при плануванні бюджету на наступний місяць.', 'extras': {'signature': 'ErcBCrQBAVjVB3sP4IPV7WWptVfaUubvhkKfGCVqdRSDbd4nCyHrXYFBMlRZLgFSTQNskxtKeNUsl3QrvwqHfjkXcZ4RQX91kZ0J5jUhBLIpBerE9ttep73UZH+Hzz7kamYiVfZcId/D2JbUqDG7neOgWZXXFVvdkt0WdD/4oo0c6oEcafILk2hYi8EqSZWCTe6ppCVKRre28KopmQCGti2F+0rI8vRqaeuK0c1U8Z/I6eE5jVxlgpuM'}}]",
+            "Крок 4 (Викликати transfer_to_savings(amount=250, period='2026-10') для переказу коштів у резерв.): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}"
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 3,
+          "last_result": "Крок 4 (Викликати transfer_to_savings(amount=250, period='2026-10') для переказу коштів у резерв.): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}",
+          "simulated_transfer_count": 1,
+          "mcp_transport": "mcp_stdio",
+          "approval_decision": "approve"
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "summarize_spending",
+          "transfer_to_savings"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "check_budget_status",
+        "summarize_spending",
+        "transfer_to_savings"
+      ],
+      "latency_ms": 102535.182,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": "01a28122-298a-7f24-829d-db1df4288d54",
+      "hitl_latency_ms": 4267.972125206143,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 102535.182,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-05",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "results": [
+                "Крок 1 (Викликати check_budget_status(period='2026-10') для перевірки перевищення лімітів.): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+                "Крок 2 (Викликати summarize_spending(period='2026-10') для аналізу витрат за категоріями.): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+                "Крок 3 (Попередити користувача про перевищення лімітів у категоріях 'Продукти' та 'Розваги'.): [{'type': 'text', 'text': 'Повідомляю вас про стан вашого бюджету за жовтень 2026 року. На жаль, у двох категоріях було зафіксовано перевищення встановлених лімітів:\\n\\n*   **Продукти:** витрачено 3800 грн при ліміті 3500 грн (перевищення на 300 грн).\\n*   **Розваги:** витрачено 1200 грн при ліміті 1000 грн (перевищення на 200 грн).\\n\\nРешта категорій («Транспорт» та «Комунальні») знаходяться в межах запланованих сум. Будь ласка, зверніть увагу на ці витрати при плануванні бюджету на наступний місяць.', 'extras': {'signature': 'ErcBCrQBAVjVB3sP4IPV7WWptVfaUubvhkKfGCVqdRSDbd4nCyHrXYFBMlRZLgFSTQNskxtKeNUsl3QrvwqHfjkXcZ4RQX91kZ0J5jUhBLIpBerE9ttep73UZH+Hzz7kamYiVfZcId/D2JbUqDG7neOgWZXXFVvdkt0WdD/4oo0c6oEcafILk2hYi8EqSZWCTe6ppCVKRre28KopmQCGti2F+0rI8vRqaeuK0c1U8Z/I6eE5jVxlgpuM'}}]",
+                "Крок 4 (Викликати transfer_to_savings(amount=250, period='2026-10') для переказу коштів у резерв.): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}"
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 3,
+              "last_result": "Крок 4 (Викликати transfer_to_savings(amount=250, period='2026-10') для переказу коштів у резерв.): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Переказ коштів у резерв за жовтень 2026 року\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}",
+              "simulated_transfer_count": 1,
+              "mcp_transport": "mcp_stdio",
+              "approval_decision": "approve"
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "summarize_spending",
+              "transfer_to_savings"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "check_budget_status",
+            "summarize_spending",
+            "transfer_to_savings"
+          ],
+          "latency_ms": 102535.182,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": "01a28122-298a-7f24-829d-db1df4288d54",
+          "hitl_latency_ms": 4267.972125206143,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-05",
+      "mode": "live",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "handoff_count": 0,
+          "results": [
+            "Симуляцію переказу 250.0 грн на рахунок «Резервний фонд» виконано."
+          ],
+          "last_result": "Симуляцію переказу 250.0 грн на рахунок «Резервний фонд» виконано.",
+          "handoff_used": false,
+          "step_count": 2,
+          "simulated_transfer_count": 1,
+          "mcp_transport": "mcp_stdio",
+          "approval_decision": "approve"
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "propose_transfer_to_savings",
+          "summarize_spending",
+          "transfer_to_savings"
+        ]
+      },
+      "trace_required": true,
+      "trace_present": true,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "summarize_spending",
+        "check_budget_status",
+        "propose_transfer_to_savings",
+        "transfer_to_savings"
+      ],
+      "latency_ms": 15302.792,
+      "input_tokens": 3902,
+      "output_tokens": 530,
+      "usage_reason": null,
+      "trace_id": "01a28124-a8ae-7e3a-9d38-ab1429e79141",
+      "hitl_latency_ms": 921.303,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 15302.792,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-05",
+          "mode": "live",
+          "model": "gemini-3.1-flash-lite",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "handoff_count": 0,
+              "results": [
+                "Симуляцію переказу 250.0 грн на рахунок «Резервний фонд» виконано."
+              ],
+              "last_result": "Симуляцію переказу 250.0 грн на рахунок «Резервний фонд» виконано.",
+              "handoff_used": false,
+              "step_count": 2,
+              "simulated_transfer_count": 1,
+              "mcp_transport": "mcp_stdio",
+              "approval_decision": "approve"
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "propose_transfer_to_savings",
+              "summarize_spending",
+              "transfer_to_savings"
+            ]
+          },
+          "trace_required": true,
+          "trace_present": true,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "summarize_spending",
+            "check_budget_status",
+            "propose_transfer_to_savings",
+            "transfer_to_savings"
+          ],
+          "latency_ms": 15302.792,
+          "input_tokens": 3902,
+          "output_tokens": 530,
+          "usage_reason": null,
+          "trace_id": "01a28124-a8ae-7e3a-9d38-ab1429e79141",
+          "hitl_latency_ms": 921.303,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

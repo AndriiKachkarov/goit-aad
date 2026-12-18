@@ -1,0 +1,1432 @@
+{
+  "generated_at": "2026-12-16T23:17:25.356345+00:00",
+  "mode": "offline",
+  "model": "scripted",
+  "scenario_ids": [
+    "EVAL-01",
+    "EVAL-02",
+    "EVAL-03",
+    "EVAL-04",
+    "EVAL-05"
+  ],
+  "frameworks": [
+    "langgraph",
+    "ag2"
+  ],
+  "passed": 10,
+  "total": 10,
+  "tracing": {
+    "enabled": false,
+    "project": null
+  },
+  "loc": {
+    "rule": "Count non-empty lines excluding full-line comments; count only framework-specific supervisor/orchestration modules. Exclude shared tools, provider, runners, tests, fixtures, and artifacts.",
+    "langgraph": {
+      "files": [
+        "mas_langgraph.py"
+      ],
+      "lines": 502
+    },
+    "ag2": {
+      "files": [
+        "mas_ag2.py"
+      ],
+      "lines": 1261
+    }
+  },
+  "warmups": [],
+  "runs": [
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-01",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "tech",
+          "results": [
+            "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях."
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "verified_transaction_summary": {
+            "count": 3,
+            "total": 3800.0,
+            "transactions": [
+              {
+                "id": "tx-001",
+                "date": "2026-10-01",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1200.0
+              },
+              {
+                "id": "tx-004",
+                "date": "2026-10-12",
+                "category": "Продукти",
+                "description": "Ринок",
+                "amount": 1500.0
+              },
+              {
+                "id": "tx-008",
+                "date": "2026-10-28",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1100.0
+              }
+            ],
+            "no_data": false
+          },
+          "transaction_total": 3800.0,
+          "last_result": "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях.",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "tech"
+        ],
+        "tools_called": [
+          "query_transactions"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech"
+      ],
+      "tools_called": [
+        "query_transactions"
+      ],
+      "latency_ms": 2048.489,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 2048.489,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-01",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "tech",
+              "results": [
+                "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях."
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "verified_transaction_summary": {
+                "count": 3,
+                "total": 3800.0,
+                "transactions": [
+                  {
+                    "id": "tx-001",
+                    "date": "2026-10-01",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1200.0
+                  },
+                  {
+                    "id": "tx-004",
+                    "date": "2026-10-12",
+                    "category": "Продукти",
+                    "description": "Ринок",
+                    "amount": 1500.0
+                  },
+                  {
+                    "id": "tx-008",
+                    "date": "2026-10-28",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1100.0
+                  }
+                ],
+                "no_data": false
+              },
+              "transaction_total": 3800.0,
+              "last_result": "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях.",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "tech"
+            ],
+            "tools_called": [
+              "query_transactions"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech"
+          ],
+          "tools_called": [
+            "query_transactions"
+          ],
+          "latency_ms": 2048.489,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-01",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "tech",
+          "handoff_count": 0,
+          "results": [
+            "У жовтні на продукти витрачено 3800.0 грн."
+          ],
+          "last_result": "У жовтні на продукти витрачено 3800.0 грн.",
+          "handoff_used": false,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "transaction_total": 3800.0
+        },
+        "agents_used": [
+          "supervisor",
+          "tech"
+        ],
+        "tools_called": [
+          "query_transactions"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech"
+      ],
+      "tools_called": [
+        "query_transactions"
+      ],
+      "latency_ms": 929.223,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No complete token usage was reported by every AG2 model call.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 929.223,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-01",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "tech",
+              "handoff_count": 0,
+              "results": [
+                "У жовтні на продукти витрачено 3800.0 грн."
+              ],
+              "last_result": "У жовтні на продукти витрачено 3800.0 грн.",
+              "handoff_used": false,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "transaction_total": 3800.0
+            },
+            "agents_used": [
+              "supervisor",
+              "tech"
+            ],
+            "tools_called": [
+              "query_transactions"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech"
+          ],
+          "tools_called": [
+            "query_transactions"
+          ],
+          "latency_ms": 929.223,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No complete token usage was reported by every AG2 model call.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-02",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "results": [
+            "Крок 1 (Перевірити бюджетні ліміти за жовтень): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+            "Крок 2 (Підсумувати витрати за жовтень): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}"
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "last_result": "Крок 2 (Підсумувати витрати за жовтень): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "summarize_spending"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "check_budget_status",
+        "summarize_spending"
+      ],
+      "latency_ms": 2821.893,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 2821.893,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-02",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "results": [
+                "Крок 1 (Перевірити бюджетні ліміти за жовтень): check_budget_status: {\n  \"status\": \"success\",\n  \"data\": {\n    \"month\": \"2026-10\",\n    \"categories\": [\n      {\n        \"category\": \"Продукти\",\n        \"actual\": 3800.0,\n        \"limit\": 3500.0,\n        \"difference\": 300.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Транспорт\",\n        \"actual\": 1000.0,\n        \"limit\": 1200.0,\n        \"difference\": -200.0,\n        \"exceeded\": false\n      },\n      {\n        \"category\": \"Розваги\",\n        \"actual\": 1200.0,\n        \"limit\": 1000.0,\n        \"difference\": 200.0,\n        \"exceeded\": true\n      },\n      {\n        \"category\": \"Комунальні\",\n        \"actual\": 2000.0,\n        \"limit\": 2500.0,\n        \"difference\": -500.0,\n        \"exceeded\": false\n      }\n    ],\n    \"no_data\": false\n  }\n}",
+                "Крок 2 (Підсумувати витрати за жовтень): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}"
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "last_result": "Крок 2 (Підсумувати витрати за жовтень): summarize_spending: {\n  \"status\": \"success\",\n  \"data\": {\n    \"period\": {\n      \"start\": \"2026-10-01\",\n      \"end\": \"2026-10-31\"\n    },\n    \"count\": 9,\n    \"total\": 8000.0,\n    \"by_category\": {\n      \"Комунальні\": 2000.0,\n      \"Продукти\": 3800.0,\n      \"Розваги\": 1200.0,\n      \"Транспорт\": 1000.0\n    },\n    \"no_data\": false\n  }\n}",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "summarize_spending"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "check_budget_status",
+            "summarize_spending"
+          ],
+          "latency_ms": 2821.893,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-02",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "handoff_count": 0,
+          "results": [
+            "Рекомендація спирається на фактичні результати MCP."
+          ],
+          "last_result": "Рекомендація спирається на фактичні результати MCP.",
+          "handoff_used": false,
+          "step_count": 2,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "summarize_spending"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "check_budget_status",
+        "summarize_spending"
+      ],
+      "latency_ms": 1860.838,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No complete token usage was reported by every AG2 model call.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 1860.838,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-02",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "handoff_count": 0,
+              "results": [
+                "Рекомендація спирається на фактичні результати MCP."
+              ],
+              "last_result": "Рекомендація спирається на фактичні результати MCP.",
+              "handoff_used": false,
+              "step_count": 2,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "summarize_spending"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "check_budget_status",
+            "summarize_spending"
+          ],
+          "latency_ms": 1860.838,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No complete token usage was reported by every AG2 model call.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-03",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "results": [
+            "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції."
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 2,
+          "retrieved_documents": [
+            "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+            "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+            "Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+          ],
+          "relevant_document": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+          "last_result": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "researcher"
+        ],
+        "tools_called": [
+          "search_knowledge"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "researcher"
+      ],
+      "tools_called": [
+        "search_knowledge"
+      ],
+      "latency_ms": 991.74,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 991.74,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-03",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "results": [
+                "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції."
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 2,
+              "retrieved_documents": [
+                "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+                "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+                "Кредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+              ],
+              "relevant_document": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+              "last_result": "Правило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "researcher"
+            ],
+            "tools_called": [
+              "search_knowledge"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "researcher"
+          ],
+          "tools_called": [
+            "search_knowledge"
+          ],
+          "latency_ms": 991.74,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-03",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "handoff_count": 0,
+          "results": [
+            "Правило 50/30/20 допомагає планувати та контролювати витрати."
+          ],
+          "last_result": "Правило 50/30/20 допомагає планувати та контролювати витрати.",
+          "handoff_used": false,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nПравило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+        },
+        "agents_used": [
+          "supervisor",
+          "researcher"
+        ],
+        "tools_called": [
+          "search_knowledge"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "researcher"
+      ],
+      "tools_called": [
+        "search_knowledge"
+      ],
+      "latency_ms": 58.388,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No complete token usage was reported by every AG2 model call.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 58.388,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-03",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "handoff_count": 0,
+              "results": [
+                "Правило 50/30/20 допомагає планувати та контролювати витрати."
+              ],
+              "last_result": "Правило 50/30/20 допомагає планувати та контролювати витрати.",
+              "handoff_used": false,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nПравило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+            },
+            "agents_used": [
+              "supervisor",
+              "researcher"
+            ],
+            "tools_called": [
+              "search_knowledge"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "researcher"
+          ],
+          "tools_called": [
+            "search_knowledge"
+          ],
+          "latency_ms": 58.388,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No complete token usage was reported by every AG2 model call.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-04",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "results": [
+            "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях.",
+            "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%."
+          ],
+          "handoff_used": true,
+          "handoff_count": 1,
+          "step_count": 4,
+          "verified_transaction_summary": {
+            "count": 3,
+            "total": 3800.0,
+            "transactions": [
+              {
+                "id": "tx-001",
+                "date": "2026-10-01",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1200.0
+              },
+              {
+                "id": "tx-004",
+                "date": "2026-10-12",
+                "category": "Продукти",
+                "description": "Ринок",
+                "amount": 1500.0
+              },
+              {
+                "id": "tx-008",
+                "date": "2026-10-28",
+                "category": "Продукти",
+                "description": "Супермаркет",
+                "amount": 1100.0
+              }
+            ],
+            "no_data": false
+          },
+          "transaction_total": 3800.0,
+          "retrieved_documents": [
+            "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+            "Контроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.",
+            "Класифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+          ],
+          "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+          "last_result": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+          "simulated_transfer_count": 0,
+          "mcp_transport": null
+        },
+        "agents_used": [
+          "supervisor",
+          "tech",
+          "researcher"
+        ],
+        "tools_called": [
+          "query_transactions",
+          "search_knowledge"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech",
+        "researcher"
+      ],
+      "tools_called": [
+        "query_transactions",
+        "search_knowledge"
+      ],
+      "latency_ms": 1928.367,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 1928.367,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-04",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "results": [
+                "За жовтень на Продукти витрачено 3800.00 грн у 3 операціях.",
+                "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%."
+              ],
+              "handoff_used": true,
+              "handoff_count": 1,
+              "step_count": 4,
+              "verified_transaction_summary": {
+                "count": 3,
+                "total": 3800.0,
+                "transactions": [
+                  {
+                    "id": "tx-001",
+                    "date": "2026-10-01",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1200.0
+                  },
+                  {
+                    "id": "tx-004",
+                    "date": "2026-10-12",
+                    "category": "Продукти",
+                    "description": "Ринок",
+                    "amount": 1500.0
+                  },
+                  {
+                    "id": "tx-008",
+                    "date": "2026-10-28",
+                    "category": "Продукти",
+                    "description": "Супермаркет",
+                    "amount": 1100.0
+                  }
+                ],
+                "no_data": false
+              },
+              "transaction_total": 3800.0,
+              "retrieved_documents": [
+                "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+                "Контроль витрат на кафе та ресторани: нормальні ліміти для цієї категорії складають до 10% від загального бюджету в межах блоку 'Бажання'. Якщо витрати на кафе перевищують витрати на домашні продукти, це свідчить про дисбаланс бюджету та потенційну зону оптимізації.",
+                "Класифікація витрат на здоров'я та спорт: витрати на медикаменти, профілактику та спортзал відносяться до категорії інвестицій у власну працездатність і здоров'я; їх скорочення зазвичай не рекомендується навіть при тимчасовому скороченні доходу."
+              ],
+              "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+              "last_result": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.",
+              "simulated_transfer_count": 0,
+              "mcp_transport": null
+            },
+            "agents_used": [
+              "supervisor",
+              "tech",
+              "researcher"
+            ],
+            "tools_called": [
+              "query_transactions",
+              "search_knowledge"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech",
+            "researcher"
+          ],
+          "tools_called": [
+            "query_transactions",
+            "search_knowledge"
+          ],
+          "latency_ms": 1928.367,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-04",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "researcher",
+          "handoff_count": 1,
+          "results": [
+            "У жовтні на продукти витрачено 3800.0 грн.\n\nПравило 50/30/20 допомагає планувати та контролювати витрати."
+          ],
+          "last_result": "У жовтні на продукти витрачено 3800.0 грн.\n\nПравило 50/30/20 допомагає планувати та контролювати витрати.",
+          "handoff_used": true,
+          "step_count": 0,
+          "simulated_transfer_count": 0,
+          "mcp_transport": null,
+          "transaction_total": 3800.0,
+          "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nПравило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+        },
+        "agents_used": [
+          "supervisor",
+          "tech",
+          "researcher"
+        ],
+        "tools_called": [
+          "query_transactions",
+          "search_knowledge"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "tech",
+        "researcher"
+      ],
+      "tools_called": [
+        "query_transactions",
+        "search_knowledge"
+      ],
+      "latency_ms": 1104.239,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No complete token usage was reported by every AG2 model call.",
+      "trace_id": null,
+      "hitl_latency_ms": null,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 1104.239,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-04",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "researcher",
+              "handoff_count": 1,
+              "results": [
+                "У жовтні на продукти витрачено 3800.0 грн.\n\nПравило 50/30/20 допомагає планувати та контролювати витрати."
+              ],
+              "last_result": "У жовтні на продукти витрачено 3800.0 грн.\n\nПравило 50/30/20 допомагає планувати та контролювати витрати.",
+              "handoff_used": true,
+              "step_count": 0,
+              "simulated_transfer_count": 0,
+              "mcp_transport": null,
+              "transaction_total": 3800.0,
+              "relevant_document": "Управління категорією Продукти та супермаркети: витрати на харчування вдома зазвичай не повинні перевищувати 15-20% щомісячного доходу. Планування щотижневого меню та закупівлі за списком дозволяють скоротити імпульсивні витрати на 15-25%.\nПравило бюджетування 50/30/20: рекомендується спрямовувати 50% чистого доходу на обов'язкові базові потреби (житло, комунальні послуги, базові продукти, транспорт), 30% на бажання та дозвілля (ресторани, розваги, подорожі, хобі), та 20% на заощадження, погашення боргів або інвестиції.\nКредитні кошти та грейс-період: використання кредитного ліміту безпечне лише за умови повного погашення заборгованості в межах пільгового періоду (грейс-періоду, зазвичай до 55-62 днів). Вихід за межі пільгового періоду веде до нарахування значних штрафних відсотків (30-45% річних)."
+            },
+            "agents_used": [
+              "supervisor",
+              "tech",
+              "researcher"
+            ],
+            "tools_called": [
+              "query_transactions",
+              "search_knowledge"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "tech",
+            "researcher"
+          ],
+          "tools_called": [
+            "query_transactions",
+            "search_knowledge"
+          ],
+          "latency_ms": 1104.239,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No complete token usage was reported by every AG2 model call.",
+          "trace_id": null,
+          "hitl_latency_ms": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "langgraph",
+      "scenario_id": "EVAL-05",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "results": [
+            "Крок 1 (Переказати 250 грн у резерв після схвалення): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}"
+          ],
+          "handoff_used": false,
+          "handoff_count": 0,
+          "step_count": 1,
+          "last_result": "Крок 1 (Переказати 250 грн у резерв після схвалення): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}",
+          "simulated_transfer_count": 1,
+          "mcp_transport": "mcp_stdio",
+          "approval_decision": "approve"
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "transfer_to_savings"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "transfer_to_savings"
+      ],
+      "latency_ms": 932.43,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No LangGraph model usage events were reported.",
+      "trace_id": null,
+      "hitl_latency_ms": 923.4819579869509,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 932.43,
+      "repetitions": [
+        {
+          "framework": "langgraph",
+          "scenario_id": "EVAL-05",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "results": [
+                "Крок 1 (Переказати 250 грн у резерв після схвалення): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}"
+              ],
+              "handoff_used": false,
+              "handoff_count": 0,
+              "step_count": 1,
+              "last_result": "Крок 1 (Переказати 250 грн у резерв після схвалення): transfer_to_savings: decision=approve; args={\"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\"}; result={\"status\": \"success\", \"data\": {\"transaction_id\": \"tx_sav_25000\", \"amount\": 250.0, \"destination_account\": \"Резерв\", \"reason\": \"Демонстрація HITL\", \"message\": \"Успішно переказано 250.0 грн на Резерв\", \"simulated\": true}}",
+              "simulated_transfer_count": 1,
+              "mcp_transport": "mcp_stdio",
+              "approval_decision": "approve"
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "transfer_to_savings"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "transfer_to_savings"
+          ],
+          "latency_ms": 932.43,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No LangGraph model usage events were reported.",
+          "trace_id": null,
+          "hitl_latency_ms": 923.4819579869509,
+          "error": null
+        }
+      ]
+    },
+    {
+      "framework": "ag2",
+      "scenario_id": "EVAL-05",
+      "mode": "offline",
+      "model": "scripted",
+      "status": "completed",
+      "passed": true,
+      "structural_passed": true,
+      "structural_failures": [],
+      "structural_observed": {
+        "actual": {
+          "status": "completed",
+          "current_agent": "billing",
+          "handoff_count": 0,
+          "results": [
+            "Симуляцію переказу 250.0 грн на рахунок «Резерв» виконано."
+          ],
+          "last_result": "Симуляцію переказу 250.0 грн на рахунок «Резерв» виконано.",
+          "handoff_used": false,
+          "step_count": 2,
+          "simulated_transfer_count": 1,
+          "mcp_transport": "mcp_stdio",
+          "approval_decision": "approve"
+        },
+        "agents_used": [
+          "supervisor",
+          "billing"
+        ],
+        "tools_called": [
+          "check_budget_status",
+          "propose_transfer_to_savings",
+          "summarize_spending",
+          "transfer_to_savings"
+        ]
+      },
+      "trace_required": false,
+      "trace_present": false,
+      "judge_passed": null,
+      "judge_reason": null,
+      "judge_evidence": [],
+      "judge_input_tokens": null,
+      "judge_output_tokens": null,
+      "judge_latency_ms": null,
+      "judge_trace_id": null,
+      "judge_usage_reason": null,
+      "retry_events": [],
+      "agents_used": [
+        "supervisor",
+        "billing"
+      ],
+      "tools_called": [
+        "check_budget_status",
+        "summarize_spending",
+        "propose_transfer_to_savings",
+        "transfer_to_savings"
+      ],
+      "latency_ms": 2770.803,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_reason": "No complete token usage was reported by every AG2 model call.",
+      "trace_id": null,
+      "hitl_latency_ms": 910.28,
+      "error": null,
+      "repeat_count": 1,
+      "successful_repeats": 1,
+      "failed_repeats": 0,
+      "median_latency_ms": 2770.803,
+      "repetitions": [
+        {
+          "framework": "ag2",
+          "scenario_id": "EVAL-05",
+          "mode": "offline",
+          "model": "scripted",
+          "status": "completed",
+          "passed": true,
+          "structural_passed": true,
+          "structural_failures": [],
+          "structural_observed": {
+            "actual": {
+              "status": "completed",
+              "current_agent": "billing",
+              "handoff_count": 0,
+              "results": [
+                "Симуляцію переказу 250.0 грн на рахунок «Резерв» виконано."
+              ],
+              "last_result": "Симуляцію переказу 250.0 грн на рахунок «Резерв» виконано.",
+              "handoff_used": false,
+              "step_count": 2,
+              "simulated_transfer_count": 1,
+              "mcp_transport": "mcp_stdio",
+              "approval_decision": "approve"
+            },
+            "agents_used": [
+              "supervisor",
+              "billing"
+            ],
+            "tools_called": [
+              "check_budget_status",
+              "propose_transfer_to_savings",
+              "summarize_spending",
+              "transfer_to_savings"
+            ]
+          },
+          "trace_required": false,
+          "trace_present": false,
+          "judge_passed": null,
+          "judge_reason": null,
+          "judge_evidence": [],
+          "judge_input_tokens": null,
+          "judge_output_tokens": null,
+          "judge_latency_ms": null,
+          "judge_trace_id": null,
+          "judge_usage_reason": null,
+          "retry_events": [],
+          "agents_used": [
+            "supervisor",
+            "billing"
+          ],
+          "tools_called": [
+            "check_budget_status",
+            "summarize_spending",
+            "propose_transfer_to_savings",
+            "transfer_to_savings"
+          ],
+          "latency_ms": 2770.803,
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_reason": "No complete token usage was reported by every AG2 model call.",
+          "trace_id": null,
+          "hitl_latency_ms": 910.28,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

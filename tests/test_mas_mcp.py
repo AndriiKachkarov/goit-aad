@@ -11,7 +11,6 @@ from mcp_client import (
     load_finance_mcp_tools,
     read_budget_rules,
     render_budget_review,
-    wrap_mcp_tool,
 )
 from safety import RunConfig
 from tools_legacy import QueryTransactionsInput
@@ -88,15 +87,12 @@ def test_two_mas_queries_call_stdio_tools(tmp_path) -> None:
     assert json.loads(edited_event["output"]["result"])["data"]["amount"] == 150.0
 
 
-def test_stdio_failure_has_no_local_fallback() -> None:
+def test_stdio_failure_has_no_local_fallback(tmp_path: Path) -> None:
     local_calls: list[dict[str, object]] = []
 
     def local_fallback(**kwargs: object) -> str:
         local_calls.append(kwargs)
         return '{"status":"success","data":{"total":3800.0}}'
-
-    async def failing_stdio(**_kwargs: object) -> str:
-        raise ConnectionError("MCP stdio server disconnected")
 
     local_tool = StructuredTool.from_function(
         name="query_transactions",
@@ -104,13 +100,16 @@ def test_stdio_failure_has_no_local_fallback() -> None:
         func=local_fallback,
         args_schema=QueryTransactionsInput,
     )
-    mcp_tool = StructuredTool.from_function(
-        name="query_transactions",
-        description="MCP tool.",
-        coroutine=failing_stdio,
-        args_schema=QueryTransactionsInput,
+    launcher = tmp_path / "finance_server.py"
+    launcher.write_text(
+        "import runpy\nimport sys\n"
+        f"sys.path.insert(0, {str(MCP_SERVER_PATH.parent)!r})\n"
+        f"runpy.run_path({str(MCP_SERVER_PATH)!r}, run_name='__main__')\n",
+        encoding="utf-8",
     )
-    adapter = wrap_mcp_tool(mcp_tool)
+    mcp_tools = asyncio.run(load_finance_mcp_tools(launcher))
+    launcher.write_text("raise SystemExit(1)\n", encoding="utf-8")
+    adapter = mcp_tools["query_transactions"]
     role_tools = run_mas._replace_role_tools(
         {"tech": [local_tool]},
         {"query_transactions": adapter},
@@ -149,7 +148,7 @@ def test_stdio_failure_has_no_local_fallback() -> None:
     )
 
     assert result["status"] == "tool_error"
-    assert "MCP stdio server disconnected" in result["error"]
+    assert "closed" in result["error"].lower()
     assert local_calls == []
     assert adapter.metadata["transport"] == "mcp_stdio"
 

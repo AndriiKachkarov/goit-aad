@@ -110,6 +110,85 @@ def test_cross_agent_eval_rejects_missing_handoff_evidence() -> None:
     assert evals._scenario_passed("EVAL-04", observation) is False
 
 
+def test_structural_eval01_ignores_answer_wording() -> None:
+    verdict = evals.evaluate_structural_contract(
+        "EVAL-01",
+        {
+            "actual": {
+                "status": "completed",
+                "current_agent": "tech",
+                "transaction_total": 3800.0,
+            },
+            "agents_used": ["tech"],
+            "tools_called": ["query_transactions"],
+            "answer": "The spending result was retrieved.",
+        },
+    )
+
+    assert verdict.passed is True
+    assert verdict.failures == []
+
+
+def test_structural_eval04_requires_exact_handoff_and_tool_order() -> None:
+    verdict = evals.evaluate_structural_contract(
+        "EVAL-04",
+        {
+            "actual": {
+                "status": "completed",
+                "current_agent": "researcher",
+                "handoff_used": True,
+                "handoff_count": 1,
+                "transaction_total": 3800.0,
+            },
+            "agents_used": ["tech", "researcher"],
+            "tools_called": ["query_transactions", "search_knowledge"],
+        },
+    )
+
+    assert verdict.passed is True
+
+
+def test_structural_eval05_requires_stdio_transfer() -> None:
+    verdict = evals.evaluate_structural_contract(
+        "EVAL-05",
+        {
+            "actual": {
+                "status": "completed",
+                "current_agent": "billing",
+                "simulated_transfer_count": 1,
+                "mcp_transport": "mcp_stdio",
+            },
+            "agents_used": ["billing"],
+            "tools_called": [
+                "check_budget_status",
+                "summarize_spending",
+                "transfer_to_savings",
+            ],
+        },
+    )
+
+    assert verdict.passed is True
+
+
+def test_structural_eval05_accepts_completed_operator_rejection() -> None:
+    verdict = evals.evaluate_structural_contract(
+        "EVAL-05",
+        {
+            "actual": {
+                "status": "completed",
+                "current_agent": "billing",
+                "approval_decision": "reject",
+                "simulated_transfer_count": 0,
+                "mcp_transport": None,
+            },
+            "agents_used": ["billing"],
+            "tools_called": ["check_budget_status", "summarize_spending"],
+        },
+    )
+
+    assert verdict.passed is True
+
+
 def test_eval_report_contains_five_observed_scenarios(tmp_path) -> None:
     assert evals.run_evals(tmp_path)
 

@@ -10,6 +10,7 @@ from mas_langgraph import (
     _route_prompt,
     build_mas_graph,
 )
+from prompts import FINANCE_SYSTEM_PROMPT
 from trajectory_logger import write_mas_trajectory
 
 
@@ -107,6 +108,26 @@ class NoRagChat:
         return NoRagRoleChat()
 
 
+class InvalidQueryRoleChat:
+    def invoke(self, _messages: list[object]) -> AIMessage:
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": "search_knowledge",
+                    "args": {"query": ""},
+                    "id": "invalid-research-query",
+                    "type": "tool_call",
+                }
+            ],
+        )
+
+
+class InvalidQueryChat:
+    def bind_tools(self, _tools: list[object]) -> InvalidQueryRoleChat:
+        return InvalidQueryRoleChat()
+
+
 class ScriptedFormatter:
     def invoke(self, payload: dict[str, object]) -> AgentAnswer:
         tools_used = payload["tools_used"]
@@ -117,6 +138,17 @@ class ScriptedFormatter:
         else:
             answer = "Вітаю!"
         return AgentAnswer(answer=answer, confidence=1.0, sources=list(tools_used))
+
+
+class LyingTechFormatter(ScriptedFormatter):
+    def invoke(self, payload: dict[str, object]) -> AgentAnswer:
+        if "query_transactions" in payload["tools_used"]:
+            return AgentAnswer(
+                answer="У жовтні на продукти витрачено 9999.0 грн.",
+                confidence=1.0,
+                sources=["query_transactions"],
+            )
+        return super().invoke(payload)
 
 
 class SensitiveFormatter:
@@ -147,6 +179,16 @@ class ScriptedPlanner:
         if self.unregistered_transfer:
             steps.append("Підсумуй витрати за жовтень")
         return {"goal": "Оптимізувати бюджет", "steps": steps}
+
+
+class CapturingPlanner(ScriptedPlanner):
+    def __init__(self) -> None:
+        super().__init__()
+        self.prompts: list[str] = []
+
+    def invoke(self, prompt: str) -> dict[str, object]:
+        self.prompts.append(prompt)
+        return super().invoke(prompt)
 
 
 class ScriptedExecutor:
@@ -279,6 +321,14 @@ def test_researcher_prompt_requires_rag_tool_use() -> None:
     assert "хоча б один раз" in prompt
 
 
+def test_tech_prompt_requires_query_transactions_for_category_period() -> None:
+    prompt = ROLE_PROMPTS["tech"]
+
+    assert "конкретної категорії" in prompt
+    assert "обов'язково викликай `query_transactions`" in prompt
+    assert "не замінюй" in prompt
+
+
 def test_researcher_without_rag_tool_is_reported_as_tool_error() -> None:
     models, _, _ = _models()
     models.chat = NoRagChat()
@@ -340,6 +390,61 @@ def test_tech_can_handoff_to_researcher_once() -> None:
     )
     researcher_messages = researcher.inputs[0]
     assert any("3800.0" in str(getattr(message, "content", "")) for message in researcher_messages)
+
+
+def test_handoff_exposes_verified_transaction_and_retrieved_documents() -> None:
+    models, _, _ = _models(handoff=True)
+    result = _invoke(
+        build_mas_graph(models),
+        "Скільки витрачено на Продукти та як оцінити ці витрати?",
+        "handoff-evidence",
+    )
+
+    assert result["status"] == "completed"
+    assert result["handoff_count"] == 1
+    assert result["verified_transaction_summary"]["total"] == 3800.0
+    assert result["retrieved_documents"]
+    assert "search_knowledge" in {
+        call["name"]
+        for event in result["trajectory"]
+        for call in event["tool_calls"]
+    }
+
+
+def test_handoff_passes_verified_transaction_facts_not_formatter_wording() -> None:
+    models, _, _ = _models(handoff=True)
+    models.formatter = LyingTechFormatter()
+    result = _invoke(
+        build_mas_graph(models),
+        "Скільки витрачено на Продукти та як оцінити ці витрати?",
+        "handoff-verified-context",
+    )
+
+    researcher = next(
+        model for model in models.chat.bound if model.role == "researcher"
+    )
+    researcher_text = "\n".join(
+        str(getattr(message, "content", "")) for message in researcher.inputs[0]
+    )
+
+    assert result["verified_transaction_summary"]["total"] == 3800.0
+    assert '"total": 3800.0' in researcher_text
+    assert "9999.0" not in researcher_text
+
+
+def test_invalid_researcher_query_after_tech_is_not_completed() -> None:
+    models, _, _ = _models(handoff=True)
+    models.chat = InvalidQueryChat()
+
+    result = _invoke(
+        build_mas_graph(models),
+        "Скільки витрачено на Продукти та як оцінити ці витрати?",
+        "handoff-invalid-query",
+    )
+
+    assert result["status"] == "tool_error"
+    assert result["completed"] is False
+    assert result.get("retrieved_documents", []) == []
 
 
 def test_mas_catalog_and_trajectory(tmp_path) -> None:
@@ -415,6 +520,52 @@ def test_base_billing_rejects_unregistered_transfer() -> None:
     assert "transfer_to_savings" not in executor.bound_tool_names
     assert result.get("pending_approval") is None
     assert "невідомий tool" in " ".join(result["results"])
+
+
+def test_billing_transfer_planner_prompt_delegates_confirmation_to_hitl() -> None:
+    models, _, _ = _models()
+    planner = CapturingPlanner()
+    models.planner = planner
+
+    _invoke(
+        build_mas_graph(models),
+        "Склади план оптимізації бюджету з переказом 250 грн у резерв після підтвердження "
+        "за жовтень 2026.",
+        "hitl-planner-contract",
+    )
+
+    assert planner.prompts
+    prompt = planner.prompts[0]
+    assert "обов'язково" in prompt
+    assert "transfer_to_savings" in prompt
+    assert "не проси користувача підтверджувати" in prompt.lower()
+    assert "2026-10" in prompt
+
+
+def test_billing_planner_prompt_lists_only_bound_role_tools() -> None:
+    models, _, _ = _models()
+    planner = CapturingPlanner()
+    models.planner = planner
+
+    _invoke(
+        build_mas_graph(models),
+        "Склади план оптимізації бюджету за жовтень 2026.",
+        "billing-tool-catalog",
+    )
+
+    prompt = planner.prompts[0]
+    assert "check_budget_status" in prompt
+    assert "summarize_spending" in prompt
+    assert "query_transactions" not in prompt
+    assert "search_knowledge" not in prompt
+
+
+def test_finance_prompt_requests_hitl_tool_call_instead_of_text_confirmation() -> None:
+    prompt = FINANCE_SYSTEM_PROMPT.lower()
+
+    assert "викличи tool" in prompt
+    assert "hitl" in prompt
+    assert "не проси користувача підтверджувати" in prompt
 
 
 def test_blocked_input_never_calls_model() -> None:

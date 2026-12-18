@@ -190,7 +190,10 @@ def should_end(state: PlanExecuteState) -> Literal["executor", "__end__"]:
 
 
 # ── Node Factories ───────────────────────────────────────────────
-def make_planner_node(planner_llm: Any):
+def make_planner_node(
+    planner_llm: Any,
+    available_tools: list[str] | None = None,
+):
     def planner_node(state: PlanExecuteState) -> dict[str, Any]:
         """Аналізує запит користувача та створює початковий план дій."""
         messages = state.get("messages", [])
@@ -206,16 +209,32 @@ def make_planner_node(planner_llm: Any):
         if not user_query and messages:
             user_query = str(getattr(messages[0], "content", messages[0]))
 
+        tool_descriptions = {
+            "query_transactions": "вибірка транзакцій за датами та категорією",
+            "summarize_spending": "підсумок витрат за категоріями",
+            "compare_categories": "порівняння двох категорій витрат",
+            "check_budget_status": "аудит перевищення місячних лімітів",
+            "search_knowledge": "пошук довідкових фінансових правил",
+            "transfer_to_savings": "ризиковий переказ у заощадження через HITL",
+        }
+        selected_tools = (
+            list(tool_descriptions)
+            if available_tools is None
+            else available_tools
+        )
+        available_tools_text = "\n".join(
+            f"- {name} ({tool_descriptions.get(name, 'доменний tool')})"
+            for name in selected_tools
+        )
         prompt = (
             f"Користувач звернувся із запитом:\n\"{user_query}\"\n\n"
             "Склади послідовний, конкретний план досягнення цілі з 2-5 кроків.\n"
-            "Враховуй доступні інструменти:\n"
-            "- query_transactions (вибірка транзакцій за датами та категорією)\n"
-            "- summarize_spending (підсумок витрат за категоріями)\n"
-            "- compare_categories (порівняння двох категорій витрат)\n"
-            "- check_budget_status (аудит перевищення місячних лімітів)\n"
-            "- search_knowledge (пошук довідкових правил 50/30/20, фінансової подушки, кешбеку)\n"
-            "- transfer_to_savings (переказ коштів у скарбничку/заощадження — ризикова дія)\n"
+            "Використовуй лише доступні інструменти:\n"
+            f"{available_tools_text}\n"
+            "Для переказу після підтвердження обов'язково виклич "
+            "`transfer_to_savings` з повними аргументами. Не проси "
+            "користувача підтверджувати текстом: runtime сам запускає HITL. "
+            "Зберігай період: жовтень 2026 = `2026-10`.\n"
         )
 
         planner_response = planner_llm.invoke(prompt)
@@ -818,7 +837,7 @@ def create_plan_and_execute_graph(
     used_tools = tools if tools is not None else ALL_AGENT_TOOLS
     tools_map = {t.name: t for t in used_tools}
 
-    planner = make_planner_node(planner_llm)
+    planner = make_planner_node(planner_llm, list(tools_map))
     replanner = make_replanner_node(replanner_llm)
     if trace_agent_name is not None:
         planner = _trace_plan_node(

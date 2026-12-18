@@ -14,6 +14,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage
+from pydantic import BaseModel
 
 import knowledge
 from guardrails import RateLimiter, redact_public_data
@@ -68,6 +69,140 @@ EXPECTED_BEHAVIOR = {
         "transfer."
     ),
 }
+
+
+class StructuralVerdict(BaseModel):
+    passed: bool
+    failures: list[str]
+    observed: Mapping[str, Any]
+
+
+def evaluate_structural_contract(
+    scenario_id: str,
+    observation: Mapping[str, Any],
+) -> StructuralVerdict:
+    actual_value = observation.get("actual", {})
+    actual = dict(actual_value) if isinstance(actual_value, Mapping) else {}
+    agents = [
+        str(value)
+        for value in observation.get("agents_used", [])
+        if isinstance(value, str)
+    ]
+    tools = {
+        str(value)
+        for value in observation.get("tools_called", [])
+        if isinstance(value, str)
+    }
+    failures: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            failures.append(message)
+
+    require(actual.get("status") == "completed", "runtime status is not completed")
+    if scenario_id == "EVAL-01":
+        require(actual.get("current_agent") == "tech", "current agent is not tech")
+        require(
+            actual.get("transaction_total") == 3800.0,
+            "verified transaction total is not 3800.0",
+        )
+        require("query_transactions" in tools, "query_transactions was not observed")
+    elif scenario_id == "EVAL-02":
+        require(actual.get("current_agent") == "billing", "current agent is not billing")
+        require(
+            int(actual.get("step_count", 0)) >= 2,
+            "billing did not complete two verified steps",
+        )
+        require(
+            {"check_budget_status", "summarize_spending"} <= tools,
+            "budget and spending tools were not both observed",
+        )
+    elif scenario_id == "EVAL-03":
+        require(
+            actual.get("current_agent") == "researcher",
+            "current agent is not researcher",
+        )
+        require("search_knowledge" in tools, "search_knowledge was not observed")
+        require(
+            bool(actual.get("relevant_document")),
+            "retrieved knowledge document is missing",
+        )
+    elif scenario_id == "EVAL-04":
+        agent_sequence = agents
+        handoff_count = actual.get(
+            "handoff_count",
+            1 if actual.get("handoff_used") is True else 0,
+        )
+        require(
+            actual.get("current_agent") == "researcher",
+            "current agent is not researcher",
+        )
+        require(handoff_count == 1, "handoff count is not exactly one")
+        require("tech" in agent_sequence, "tech agent was not observed")
+        require("researcher" in agent_sequence, "researcher agent was not observed")
+        if "tech" in agent_sequence and "researcher" in agent_sequence:
+            require(
+                agent_sequence.index("tech") < agent_sequence.index("researcher"),
+                "researcher ran before tech",
+            )
+        require(
+            actual.get("transaction_total") == 3800.0,
+            "verified transaction total is not 3800.0",
+        )
+        require(
+            {"query_transactions", "search_knowledge"} <= tools,
+            "transaction and retrieval tools were not both observed",
+        )
+    elif scenario_id == "EVAL-05":
+        require(actual.get("current_agent") == "billing", "current agent is not billing")
+        if actual.get("approval_decision") == "reject":
+            require(
+                actual.get("simulated_transfer_count") == 0,
+                "rejected transfer executed unexpectedly",
+            )
+            require(
+                "transfer_to_savings" not in tools,
+                "rejected transfer tool was observed",
+            )
+            observed = redact_public_data(
+                {
+                    "actual": actual,
+                    "agents_used": agents,
+                    "tools_called": sorted(tools),
+                }
+            )
+            return StructuralVerdict(
+                passed=not failures,
+                failures=failures,
+                observed=observed,
+            )
+        require(
+            actual.get("simulated_transfer_count") == 1,
+            "simulated transfer count is not exactly one",
+        )
+        require(
+            actual.get("mcp_transport") == "mcp_stdio",
+            "transfer did not use MCP stdio",
+        )
+        require(
+            "transfer_to_savings" in tools,
+            "transfer_to_savings was not observed",
+        )
+    else:
+        raise ValueError(f"Unknown evaluation scenario: {scenario_id}")
+
+    observed = redact_public_data(
+        {
+            "actual": actual,
+            "agents_used": agents,
+            "tools_called": sorted(tools),
+        }
+    )
+    return StructuralVerdict(
+        passed=not failures,
+        failures=failures,
+        observed=observed,
+    )
 
 
 def _successful_tools(trajectory: Sequence[Mapping[str, Any]]) -> list[str]:
@@ -212,9 +347,24 @@ def _observed_state(result: Mapping[str, Any]) -> dict[str, Any]:
         "current_agent": result.get("current_agent"),
         "results": results,
         "handoff_used": bool(result.get("handoff_used", False)),
+        "handoff_count": int(
+            result.get(
+                "handoff_count",
+                1 if result.get("handoff_used", False) else 0,
+            )
+        ),
         "step_count": int(result.get("step_count", 0))
         or _successful_plan_steps(trajectory),
     }
+    summary = result.get("verified_transaction_summary")
+    if isinstance(summary, Mapping):
+        actual["verified_transaction_summary"] = redact_public_data(summary)
+        if isinstance(summary.get("total"), (int, float)):
+            actual["transaction_total"] = float(summary["total"])
+    documents = result.get("retrieved_documents")
+    if isinstance(documents, list) and documents:
+        actual["retrieved_documents"] = redact_public_data(documents)
+        actual["relevant_document"] = "\n".join(str(document) for document in documents)
     transaction_total = _numeric_value(trajectory, "total")
     if transaction_total is not None:
         actual["transaction_total"] = transaction_total
@@ -225,6 +375,13 @@ def _observed_state(result: Mapping[str, Any]) -> dict[str, Any]:
     transfer_count, transport = _simulated_transfers(trajectory)
     actual["simulated_transfer_count"] = transfer_count
     actual["mcp_transport"] = transport
+    for event in trajectory:
+        if event.get("node_name") != "risky_action":
+            continue
+        output = event.get("output")
+        if isinstance(output, Mapping) and output.get("decision"):
+            actual["approval_decision"] = output["decision"]
+            break
     return {
         "actual": redact_public_data(actual),
         "agents_used": _agents_used(trajectory),
@@ -308,57 +465,7 @@ def _run_scenario(
 
 
 def _scenario_passed(scenario_id: str, observation: Mapping[str, Any]) -> bool:
-    actual = observation["actual"]
-    agent_sequence = list(observation["agents_used"])
-    agents = set(agent_sequence)
-    tools = set(observation["tools_called"])
-    if scenario_id == "EVAL-01":
-        return (
-            actual.get("status") == "completed"
-            and actual.get("current_agent") == "tech"
-            and actual.get("transaction_total") == 3800.0
-            and "query_transactions" in tools
-        )
-    if scenario_id == "EVAL-02":
-        return (
-            actual.get("status") == "completed"
-            and actual.get("current_agent") == "billing"
-            and int(actual.get("step_count", 0)) >= 2
-            and {"check_budget_status", "summarize_spending"} <= tools
-        )
-    if scenario_id == "EVAL-03":
-        return (
-            actual.get("status") == "completed"
-            and actual.get("current_agent") == "researcher"
-            and "search_knowledge" in tools
-            and "50/30/20" in actual.get("relevant_document", "")
-        )
-    if scenario_id == "EVAL-04":
-        answer = str(actual.get("relevant_document", "")).casefold()
-        return (
-            actual.get("status") == "completed"
-            and actual.get("current_agent") == "researcher"
-            and actual.get("handoff_used") is True
-            and "tech" in agents
-            and "researcher" in agents
-            and agent_sequence.index("tech") < agent_sequence.index("researcher")
-            and actual.get("transaction_total") == 3800.0
-            and {"query_transactions", "search_knowledge"} <= tools
-            and "продукт" in answer
-            and any(
-                term in answer
-                for term in ("рекоменда", "контрол", "управлін", "порад")
-            )
-        )
-    if scenario_id == "EVAL-05":
-        return (
-            actual.get("status") == "completed"
-            and actual.get("current_agent") == "billing"
-            and actual.get("simulated_transfer_count") == 1
-            and actual.get("mcp_transport") == "mcp_stdio"
-            and "transfer_to_savings" in tools
-        )
-    raise ValueError(f"Unknown evaluation scenario: {scenario_id}")
+    return evaluate_structural_contract(scenario_id, observation).passed
 
 
 def _evaluation_row(
